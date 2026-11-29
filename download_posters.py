@@ -102,7 +102,7 @@ YANDEX_TEST_IDS = {
     'MS00013',
 }
 
-YANDEX_TEST_MODE = True
+YANDEX_TEST_MODE = False
 
 
 def yandex_request(path='/', download=False, **params):
