@@ -1,5 +1,6 @@
 from datetime import datetime
 import csv
+import os
 import io
 import re
 import shutil
@@ -15,6 +16,65 @@ OUT = ROOT / 'public'
 SITE = 'https://screencaps.github.io/'
 BASE = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTw52xscROjuju9tOk7TlUbx3Q6FAx60jvxgduKYNGkUhySgePAGoRuZqaqWh-UjnuTBhcuucFXvHVC/pub'
 SHEETS = {'Фильмы':0,'Сериалы':1699969347,'Мультфильмы':153837603,'Дорамы':895187217,'Мультсериалы':484338684,'Серии':1847353801,'Жанры':834653010}
+
+# Set the gid of the published "Объединённые серии" tab here.
+COMBINED_GID = '986912378'
+COMBINED_HEADERS = {'ID произведения','Сезон','Первая серия','Последняя серия','Основная серия','Статус'}
+
+def read_combined_sheet():
+    gid = str(os.environ.get('SC_COMBINED_GID') or COMBINED_GID).strip()
+    if not gid.isdigit():
+        raise ValueError('Укажите gid листа Объединённые серии в COMBINED_GID')
+    url = BASE + '?' + urlencode({'gid':gid,'single':'true','output':'csv'})
+    req = urllib.request.Request(url, headers={'User-Agent':'SCREENCAPS catalog builder'})
+    with urllib.request.urlopen(req, timeout=60) as response:
+        reader = csv.DictReader(io.StringIO(response.read().decode('utf-8-sig')))
+        if not COMBINED_HEADERS.issubset(set(reader.fieldnames or [])):
+            raise ValueError('Неверные заголовки листа Объединённые серии')
+        return [{k:(v or '').strip() for k,v in r.items() if k is not None} for r in reader]
+
+def material_ready(ep):
+    return published(ep) and bool(vk_urls(ep.get('Альбом ВК','')) or vk_urls(ep.get('Пост ВК','')))
+
+def combined_plan(sheets, rows):
+    parents = {r['ID'] for category,r in rows if category in {'Сериалы','Дорамы','Мультсериалы'}}
+    index = {}
+    for ep in sheets['Серии']:
+        key = (ep.get('ID произведения'), ep.get('Сезон'), ep.get('Номер серии'))
+        index.setdefault(key, []).append(ep)
+    labels, aliases, occupied = {}, {}, set()
+    for r in sheets['Объединённые серии']:
+        if r.get('Статус','').casefold() != 'подтверждено': continue
+        ident = r['ID произведения']
+        if ident not in parents: raise ValueError(f'Нет опубликованного сериала: {ident}')
+        season, first, last, main = (int(r[k]) for k in ('Сезон','Первая серия','Последняя серия','Основная серия'))
+        if not (season >= 1 and 1 <= first < last and first <= main <= last):
+            raise ValueError(f'Некорректное объединение: {ident}')
+        members = []
+        for n in range(first,last+1):
+            matches = index.get((ident,str(season),str(n)), [])
+            if len(matches) != 1: raise ValueError(f'Неоднозначная серия: {ident} {season}x{n}')
+            ep = matches[0]; eid = ep['ID серии']
+            if not re.fullmatch(r'[A-Za-z0-9_-]{1,150}',eid) or eid in occupied:
+                raise ValueError(f'Конфликт объединения: {eid}')
+            occupied.add(eid); members.append(ep)
+        primary = members[main-first]; pid = primary['ID серии']
+        if not material_ready(primary): raise ValueError(f'Нет материалов основной серии: {pid}')
+        for ep in members:
+            eid = ep['ID серии']
+            if eid == pid: continue
+            if ep.get('Статус','').casefold() != 'ожидается' or ep.get('Альбом ВК') or ep.get('Пост ВК'):
+                raise ValueError(f'У объединяемой серии есть материалы или иной статус: {eid}')
+            aliases[eid] = pid
+        labels[pid] = (first,last)
+    return labels, aliases
+
+def write_episode_aliases(out, aliases):
+    for old,new in aliases.items():
+        source=out/'episodes'/f'{old}.html'; target=out/'episodes'/f'{new}.html'
+        if source.exists() or not target.is_file(): raise ValueError(f'Конфликт перенаправления: {old}')
+        url=e(SITE+f'episodes/{new}.html')
+        source.write_text(f'<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Объединённая серия — SCREENCAPS</title><meta name="robots" content="noindex,follow"><link rel="canonical" href="{url}"><meta http-equiv="refresh" content="0; url={url}"></head><body><a href="{url}">Открыть объединённую серию</a></body></html>',encoding='utf-8')
 
 def read_sheet(name):
     url = BASE + '?' + urlencode({'gid': SHEETS[name], 'single':'true', 'output':'csv'})
@@ -84,7 +144,8 @@ def update_date(raw):
     return None
 
 
-def collect_updates(rows, episodes, episode_pages):
+def collect_updates(rows, episodes, episode_pages, combined_labels=None):
+    combined_labels = combined_labels or {}
     parents = {r['ID']: (category, r) for category, r in rows}
     items = []
     def add(date, category, kind, label, href):
@@ -97,7 +158,7 @@ def collect_updates(rows, episodes, episode_pages):
         if not parent or ident not in episode_pages or not published(ep) or not (vk_urls(ep.get('Альбом ВК','')) or vk_urls(ep.get('Пост ВК',''))):
             continue
         category, r=parent
-        add(update_date(ep.get('Дата обновления материалов')), category, 'episode', r['Русское название']+' — сезон '+ep['Сезон']+', серия '+ep['Номер серии'], episode_pages[ident])
+        add(update_date(ep.get('Дата обновления материалов')), category, 'episode', r['Русское название']+' — сезон '+ep['Сезон']+(', серии '+str(combined_labels[ident][0])+'–'+str(combined_labels[ident][1]) if ident in combined_labels else ', серия '+ep['Номер серии']), episode_pages[ident])
     return sorted(items, key=lambda item:(item['key'],item['href']), reverse=True)
 
 
@@ -158,6 +219,7 @@ def build(sheets, template):
             if not title or not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',ident): raise ValueError(f'Неверный ID или название: {ident} {title}')
             if ident in seen: raise ValueError(f'Повтор ID: {ident}')
             seen.add(ident); rows.append((category,r))
+    combined_labels, combined_aliases = combined_plan(sheets, rows)
     local_posters = prepare_posters(rows, ROOT)
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir(); (OUT/'films').mkdir(); (OUT/'episodes').mkdir()
@@ -252,7 +314,7 @@ def build(sheets, template):
                 if not re.fullmatch(r'[A-Za-z0-9_-]{1,150}',eid) or not season.isdigit() or not num.isdigit() or int(season)<1 or int(num)<0: raise ValueError(f'Некорректная серия: {eid}')
                 if eid in episode_pages or (int(season),int(num)) in used: raise ValueError(f'Повтор серии: {eid}')
                 used.add((int(season),int(num))); episode_pages[eid]='/episodes/'+eid+'.html'; groups.setdefault(int(season),[]).append(ep)
-            def ready(ep): return published(ep) and bool(vk_urls(ep.get('Альбом ВК','')) or vk_urls(ep.get('Пост ВК','')))
+            def ready(ep): return material_ready(ep) or ep['ID серии'] in combined_aliases
             all_eps=[ep for eps in groups.values() for ep in eps]
             body+=f'<h3 style="clear:both">Сезоны и серии</h3><p>Добавлено {sum(ready(ep) for ep in all_eps)} из {len(all_eps)} серий</p>'
             for season,eps in sorted(groups.items()):
@@ -260,9 +322,16 @@ def build(sheets, template):
                 bonus_count=sum(int(ep["Номер серии"])==0 for ep in eps)
                 season_label=f"{len(eps)-bonus_count} серий" + (f" + {bonus_count} бонусная" if bonus_count else "")
                 body+=f'<details{" open" if season==min(groups) else ""}><summary>Сезон {season} · {e(season_label)}</summary><div class="episode-grid">'
+                eps = [ep for ep in eps if ep['ID серии'] not in combined_aliases]
+                eps.sort(key=lambda ep: combined_labels.get(ep['ID серии'], (int(ep['Номер серии']),))[0])
                 for i,ep in enumerate(eps):
                     eid=ep['ID серии']; num=ep['Номер серии']; ep_path=episode_pages[eid]; available=ready(ep)
-                    episode_label = f"Серия {num}" + (" — Бонусная серия" if int(num)==0 else "")
+                    if eid in combined_labels:
+                        first,last = combined_labels[eid]
+                        num = f'{first}–{last}'
+                        episode_label = f'Серии {num} — объединённый эпизод'
+                    else:
+                        episode_label = f"Серия {num}" + (" — Бонусная серия" if int(num)==0 else "")
                     body+=f'<a class="episode-card" href="{e(ep_path)}"><strong>{e(episode_label)}</strong><small class="{"episode-ready" if available else ""}">{"Добавлена" if available else "Ожидается"}</small></a>'
                     ep_url=SITE.rstrip('/')+ep_path; ep_title=f'{title} — сезон {season}, серия {num} — SCREENCAPS'; ep_summary=f'{title}: сезон {season}, серия {num}. '+('Кадры и материалы ВКонтакте.' if available else 'Материалы пока не добавлены.')
                     eh=re.sub(r'<title>.*?</title>',lambda m:f'<title>{e(ep_title)}</title>',h,count=1,flags=re.S)
@@ -289,7 +358,11 @@ def build(sheets, template):
         body+='<p><button type="button" onclick="navigator.clipboard.writeText(location.origin+location.pathname).then(()=>this.textContent=\'Ссылка скопирована\').catch(()=>prompt(\'Ссылка\',location.origin+location.pathname))">Скопировать ссылку на карточку</button></p></article></section></main>'
         (OUT/path).write_text(h+body+footer+banner+'</body></html>',encoding='utf-8')
         links.append((ident,path,title))
-    updates=collect_updates(rows, sheets['Серии'], episode_pages)
+    write_episode_aliases(OUT, combined_aliases)
+    for old,new in combined_aliases.items():
+        episode_pages[old]=episode_pages[new]
+    print(f'Generated {len(combined_aliases)} combined episode redirects')
+    updates=collect_updates(rows, sheets['Серии'], episode_pages, combined_labels)
     write_updates_page(head, footer, banner, updates)
     print(f'Generated {len(updates)} update entries')
     redirect_count = write_merged_redirects(OUT)
@@ -335,4 +408,6 @@ def build(sheets, template):
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
 
 if __name__=='__main__':
-    build({name:read_sheet(name) for name in SHEETS},(ROOT/'index.html').read_text(encoding='utf-8'))
+    sheets = {name:read_sheet(name) for name in SHEETS}
+    sheets['Объединённые серии'] = read_combined_sheet()
+    build(sheets,(ROOT/'index.html').read_text(encoding='utf-8'))
