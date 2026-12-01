@@ -21,6 +21,83 @@ SHEETS = {'Фильмы':0,'Сериалы':1699969347,'Мультфильмы':
 COMBINED_GID = '986912378'
 COMBINED_HEADERS = {'ID произведения','Сезон','Первая серия','Последняя серия','Основная серия','Статус'}
 
+SPECIAL_GID = '2118686367'
+SPECIAL_HEADERS = {'ID спецвыпуска','ID произведения','Русское название','Оригинальное название','Тип материала','Привязка к сезону','Порядок','Дата выхода','Альбом ВК','Пост ВК','ID очереди','Дата добавления','Статус'}
+
+
+def read_special_sheet():
+    gid = str(os.environ.get('SC_SPECIAL_GID') or SPECIAL_GID).strip()
+    if not gid.isdigit():
+        raise ValueError('Некорректный gid листа Специальные выпуски')
+    url = BASE + '?' + urlencode({'gid':gid,'single':'true','output':'csv'})
+    req = urllib.request.Request(url, headers={'User-Agent':'SCREENCAPS catalog builder'})
+    with urllib.request.urlopen(req, timeout=60) as response:
+        reader = csv.DictReader(io.StringIO(response.read().decode('utf-8-sig')))
+        if not SPECIAL_HEADERS.issubset(set(reader.fieldnames or [])):
+            raise ValueError('Неверные заголовки листа Специальные выпуски: проверьте публикацию листа в интернете')
+        return [{k:(v or '').strip() for k,v in r.items() if k is not None} for r in reader]
+
+
+def special_material_key(raw, kind):
+    urls = vk_urls(raw)
+    if len(urls) != 1 or len(raw.split()) != 1:
+        raise ValueError('Ожидалась одна ссылка специального выпуска')
+    path = urlsplit(urls[0]).path
+    m = re.fullmatch('/'+kind+r'(-?\d+_\d+)', path)
+    if not m:
+        raise ValueError('Некорректная ссылка специального выпуска: '+raw)
+    return kind+m[1]
+
+
+def special_plan(sheets, rows):
+    parents = {r['ID']: c for c,r in rows}
+    ids = set(parents) | {r.get('ID серии','') for r in sheets['Серии']}
+    used = set()
+    # Detect cross-catalog collisions independent of vk.ru/vk.com spelling.
+    for r in [r for c,r in rows] + sheets['Серии']:
+        for field,kind in [('Альбом ВК','album'),('Пост ВК','wall')]:
+            for url in vk_urls(r.get(field,'')):
+                match = re.fullmatch('/'+kind+r'(-?\d+_\d+)', urlsplit(url).path)
+                if match: used.add(kind+match[1])
+    result = {}
+    positions = set()
+    for r in sheets['Специальные выпуски']:
+        if not published(r): continue
+        ident = r.get('ID спецвыпуска','')
+        parent = r.get('ID произведения','')
+        if parent not in parents: continue
+        if parents[parent] not in {'Сериалы','Дорамы','Мультсериалы'}:
+            raise ValueError(f'Некорректная родительская карточка спецвыпуска: {parent}')
+        if not re.fullmatch(r'[A-Za-z0-9_-]{1,150}',ident) or ident in ids or not r.get('Русское название'):
+            raise ValueError(f'Некорректный или повторный ID спецвыпуска: {ident}')
+        ids.add(ident)
+        season, order = int(r['Привязка к сезону']), int(r['Порядок'])
+        if season < 0 or order < 1 or (parent,season,order) in positions:
+            raise ValueError(f'Некорректный порядок спецвыпуска: {ident}')
+        positions.add((parent,season,order))
+        for field,kind in [('Альбом ВК','album'),('Пост ВК','wall')]:
+            key = special_material_key(r.get(field,''),kind)
+            if key in used: raise ValueError(f'Повтор материала спецвыпуска: {ident} {key}')
+            used.add(key)
+        result.setdefault(parent,{}).setdefault(season,[]).append(r)
+    for groups in result.values():
+        for items in groups.values(): items.sort(key=lambda r:int(r['Порядок']))
+    return result
+
+
+def special_section(parent, season, items):
+    title = ('Мини-эпизоды Гравити Фолз' if parent == 'MS00005' and season == 0 else
+             'Специальные выпуски' if season == 0 else f'Специальные выпуски сезона {season}')
+    body = f'<details id="specials-{season}"><summary>{e(title)} · {len(items)} вып.</summary><div class="episode-grid">'
+    for r in items:
+        body += f'<article class="episode-card" id="{e(r["ID спецвыпуска"])}"><strong>{e(r["Русское название"])}</strong>'
+        if r.get('Оригинальное название'): body += f'<small>{e(r["Оригинальное название"])}</small>'
+        body += '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">'
+        body += vk_link(r['Альбом ВК'],'Фотоальбом ВКонтакте') + vk_link(r['Пост ВК'],'Публикация ВКонтакте')
+        body += '</div></article>'
+    return body+'</div></details>'
+
+
 def read_combined_sheet():
     gid = str(os.environ.get('SC_COMBINED_GID') or COMBINED_GID).strip()
     if not gid.isdigit():
@@ -220,6 +297,7 @@ def build(sheets, template):
             if ident in seen: raise ValueError(f'Повтор ID: {ident}')
             seen.add(ident); rows.append((category,r))
     combined_labels, combined_aliases = combined_plan(sheets, rows)
+    special_groups = special_plan(sheets, rows)
     local_posters = prepare_posters(rows, ROOT)
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir(); (OUT/'films').mkdir(); (OUT/'episodes').mkdir()
@@ -317,6 +395,9 @@ def build(sheets, template):
             def ready(ep): return material_ready(ep) or ep['ID серии'] in combined_aliases
             all_eps=[ep for eps in groups.values() for ep in eps]
             body+=f'<h3 style="clear:both">Сезоны и серии</h3><p>Добавлено {sum(ready(ep) for ep in all_eps)} из {len(all_eps)} серий</p>'
+            specials = special_groups.get(ident,{})
+            if 0 in specials:
+                body += special_section(ident,0,specials[0])
             for season,eps in sorted(groups.items()):
                 eps.sort(key=lambda ep:int(ep['Номер серии']))
                 bonus_count=sum(int(ep["Номер серии"])==0 for ep in eps)
@@ -351,7 +432,11 @@ def build(sheets, template):
                     episode_count+=1
                     if available: urls.append(ep_url)
                 body+='</div></details>'
-            if not groups: body+='<p>Серии пока не добавлены.</p>'
+                if season in specials:
+                    body += special_section(ident,season,specials[season])
+            for season in sorted(set(specials)-set(groups)-{0}):
+                body += special_section(ident,season,specials[season])
+            if not groups: body+='<p>Серии пока не добавлены.</p>' 
         else:
             body+='<h3>Материалы ВКонтакте</h3>'+vk_link(r.get('Альбом ВК',''),'Фотоальбом ВКонтакте')+vk_link(r.get('Пост ВК',''),'Публикация ВКонтакте')
         body+='<p><a class="vk" id="orderFilm" href="https://vk.me/screencaps" target="_blank" rel="noopener noreferrer">Заказать кадры</a></p>'
@@ -406,8 +491,10 @@ def build(sheets, template):
     for url in urls: ET.SubElement(ET.SubElement(tree,f'{{{ns}}}url'),f'{{{ns}}}loc').text=url
     ET.ElementTree(tree).write(OUT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
+    print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
 if __name__=='__main__':
     sheets = {name:read_sheet(name) for name in SHEETS}
     sheets['Объединённые серии'] = read_combined_sheet()
+    sheets['Специальные выпуски'] = read_special_sheet()
     build(sheets,(ROOT/'index.html').read_text(encoding='utf-8'))
