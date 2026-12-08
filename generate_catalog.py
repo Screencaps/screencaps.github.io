@@ -443,6 +443,190 @@ def build(sheets, template):
         body+='<p><button type="button" onclick="navigator.clipboard.writeText(location.origin+location.pathname).then(()=>this.textContent=\'Ссылка скопирована\').catch(()=>prompt(\'Ссылка\',location.origin+location.pathname))">Скопировать ссылку на карточку</button></p></article></section></main>'
         (OUT/path).write_text(h+body+footer+banner+'</body></html>',encoding='utf-8')
         links.append((ident,path,title))
+            # Новогодняя коллекция SCREENCAPS
+    import json
+
+    christmas_records = []
+
+    holiday_pattern = re.compile(
+        r'\b(?:рождеств\w*|рождествен\w*|'
+        r'новогод\w*|новый год|нового года|'
+        r'christmas|xmas|new year|yuletide)\b',
+        re.I
+    )
+
+    confirmed_works = {
+        'F00037', 'F00054', 'F00155',
+        'F00238', 'F00254', 'F00267',
+        'M00027', 'M00045', 'M00047',
+        'M00074', 'M00088', 'M00096',
+        'M00112', 'M00117', 'M00191',
+        'M00199', 'M00219', 'M00221',
+        'M00241', 'M00257', 'S00839'
+    }
+
+    confirmed_episodes = {
+        'S00176-S07E10':
+            'Эпизод с праздничным броненосцем',
+        'S00242-S02E11':
+            'Как Лили украла Рождество'
+    }
+
+    parents = {
+        r['ID']: (category, r)
+        for category, r in rows
+    }
+
+    for category, r in rows:
+        ident = r['ID']
+
+        titles = (
+            r.get('Русское название', '') + ' ' +
+            r.get('Оригинальное название', '')
+        )
+
+        is_holiday = (
+            ident in confirmed_works or
+            bool(holiday_pattern.search(titles))
+        )
+
+        if not is_holiday:
+            continue
+
+        if category not in {
+            'Фильмы', 'Мультфильмы', 'Сериалы'
+        }:
+            continue
+
+        if category == 'Сериалы':
+            if ident not in confirmed_works:
+                continue
+
+        available = bool(
+            vk_urls(r.get('Альбом ВК', '')) or
+            vk_urls(r.get('Пост ВК', ''))
+        )
+
+        if category == 'Сериалы':
+            available = any(
+                ep.get('ID произведения') == ident
+                and material_ready(ep)
+                for ep in sheets['Серии']
+            )
+
+        date = update_date(r.get('Дата добавления'))
+
+        christmas_records.append({
+            'id': ident,
+            'title': r['Русское название'],
+            'original': r.get('Оригинальное название', ''),
+            'category': category,
+            'year': r.get('Год выпуска', ''),
+            'country': r.get('Страна', ''),
+            'poster': poster_for(r),
+            'href': '/films/' + ident + '.html',
+            'available': available,
+            'added': date.isoformat() if date else ''
+        })
+
+    episode_categories = {
+        'Сериалы': 'Серии сериалов',
+        'Мультсериалы': 'Серии мультсериалов',
+        'Дорамы': 'Серии дорам'
+    }
+
+    for ep in sheets['Серии']:
+        eid = ep.get('ID серии', '')
+        parent = parents.get(ep.get('ID произведения'))
+
+        if not parent or eid not in confirmed_episodes:
+            continue
+
+        target = combined_aliases.get(eid, eid)
+
+        if target not in episode_pages:
+            continue
+
+        category, r = parent
+
+        if category not in episode_categories:
+            continue
+
+        date = update_date(
+            ep.get('Дата обновления материалов')
+        )
+
+        christmas_records.append({
+            'id': eid,
+            'title': r['Русское название'],
+            'original': r.get('Оригинальное название', ''),
+            'category': episode_categories[category],
+            'year': r.get('Год выпуска', ''),
+            'country': r.get('Страна', ''),
+            'poster': poster_for(r),
+            'episode': (
+                'Сезон ' + ep['Сезон'] +
+                ' · Серия ' + ep['Номер серии']
+            ),
+            'episodeTitle': confirmed_episodes[eid],
+            'href': episode_pages[target],
+            'available': material_ready(ep)
+                or eid in combined_aliases,
+            'added': date.isoformat() if date else ''
+        })
+
+    for parent_id, groups in special_groups.items():
+        category, r = parents[parent_id]
+
+        for season, items in groups.items():
+            for special in items:
+                titles = (
+                    special.get('Русское название', '') +
+                    ' ' +
+                    special.get('Оригинальное название', '')
+                )
+
+                if not holiday_pattern.search(titles):
+                    continue
+
+                sid = special['ID спецвыпуска']
+
+                date = update_date(
+                    special.get('Дата добавления')
+                )
+
+                christmas_records.append({
+                    'id': sid,
+                    'title': r['Русское название'],
+                    'episodeTitle': special['Русское название'],
+                    'category': 'Спецвыпуски',
+                    'year': r.get('Год выпуска', ''),
+                    'country': r.get('Страна', ''),
+                    'poster': poster_for(r),
+                    'href': '/films/' + parent_id +
+                            '.html#' + sid,
+                    'available': True,
+                    'added': date.isoformat() if date else ''
+                })
+
+    christmas_records = list({
+        item['href']: item
+        for item in christmas_records
+    }.values())
+
+    (OUT / 'christmas-data.json').write_text(
+        json.dumps(
+            christmas_records,
+            ensure_ascii=False,
+            indent=2
+        ),
+        encoding='utf-8'
+    )
+
+    print(
+        f'Christmas collection: '
+        f'{len(christmas_records)} materials'
+    )
     write_episode_aliases(OUT, combined_aliases)
     for old,new in combined_aliases.items():
         episode_pages[old]=episode_pages[new]
