@@ -486,6 +486,42 @@ def build(sheets, template):
     index=index.replace('</head>',LIBRARY_TAG+'</head>',1)
     write_library(head, footer, banner, rows, sheets, episode_pages, poster_for)
     (OUT/'index.html').write_text(index,encoding='utf-8')
+        # Единое меню коллекций на всех страницах.
+    for page_path in OUT.rglob('*.html'):
+        page_text = page_path.read_text(encoding='utf-8')
+
+        updated = re.sub(
+            r'<a\b[^>]*href=["\']/?hunger-games\.html["\'][^>]*>\s*Голодные игры\s*</a>',
+            '<a href="/collections.html">Коллекции</a>',
+            page_text,
+            flags=re.I
+        )
+
+        def add_collections_nav(match):
+            nav = match.group(0)
+            if '/collections.html' in nav:
+                return nav
+            return nav.replace(
+                '</nav>',
+                '<a href="/collections.html">Коллекции</a></nav>',
+                1
+            )
+
+        updated = re.sub(
+            r'<nav\b[^>]*class="[^"]*\btopnav\b[^"]*"[^>]*>.*?</nav>',
+            add_collections_nav,
+            updated,
+            flags=re.S
+        )
+
+        if updated != page_text:
+            page_path.write_text(updated, encoding='utf-8')
+
+    for collection_file in ('collections.html', 'christmas.html'):
+        if (OUT / collection_file).is_file():
+            urls.append(SITE + collection_file)
+
+    print('Collections navigation updated')
     ns='http://www.sitemaps.org/schemas/sitemap/0.9'; ET.register_namespace('',ns)
     tree=ET.Element(f'{{{ns}}}urlset')
     for url in urls: ET.SubElement(ET.SubElement(tree,f'{{{ns}}}url'),f'{{{ns}}}loc').text=url
