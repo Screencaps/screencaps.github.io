@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Коллекции — SCREENCAPS</title>
+<meta name="description" content="Тематические коллекции кадров из фильмов, сериалов и мультфильмов. Голодные игры, Новый год и Рождество.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://screencaps.github.io/collections.html">
+<link rel="icon" href="/favicon.svg">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#10141c;
+  color:#f0ede7;
+  font-family:Arial,sans-serif;
+}
+a{color:inherit;text-decoration:none}
+header{
+  background:#171c26;
+  border-bottom:1px solid #343943;
+  padding:24px;
+}
+header>div{
+  max-width:1300px;
+  margin:auto;
+}
+.brand{
+  font-size:30px;
+  font-weight:800;
+  letter-spacing:2px;
+}
+.brand span{color:#c8a66b}
+.subtitle{
+  color:#a5a9b3;
+  font-size:14px;
+}
+.topnav{
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+  margin-top:20px;
+}
+.topnav a{
+  font-size:14px;
+  padding:8px 0;
+}
+.topnav a:hover,
+.topnav a[aria-current="page"]{
+  color:#e4bf80;
+}
+main{
+  max-width:1300px;
+  padding:35px 24px 70px;
+  margin:auto;
+}
+.hero{
+  text-align:center;
+  padding:48px 20px;
+}
+.hero small{
+  color:#c8a66b;
+  letter-spacing:4px;
+}
+.hero h1{
+  font-family:Georgia,serif;
+  font-size:clamp(38px,6vw,72px);
+  margin:18px 0;
+}
+.hero p{
+  color:#aeb3be;
+  line-height:1.7;
+  max-width:650px;
+  margin:auto;
+}
+.collection-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:28px;
+}
+.collection{
+  position:relative;
+  min-height:390px;
+  border-radius:20px;
+  overflow:hidden;
+  border:1px solid #51504b;
+  display:flex;
+  align-items:flex-end;
+  transition:transform .3s,border-color .3s;
+}
+.collection:hover{
+  transform:translateY(-5px);
+  border-color:#e4bf80;
+}
+.panem{
+  background:
+    radial-gradient(ellipse at 70% 20%,#b86a31 0,transparent 45%),
+    linear-gradient(145deg,#502b20,#181311 70%);
+}
+.christmas{
+  background:
+    radial-gradient(ellipse at 80% 10%,#a89455 0,transparent 35%),
+    linear-gradient(145deg,#204b39,#10271e 70%);
+}
+.art{
+  position:absolute;
+  top:25px;
+  right:35px;
+  font-size:125px;
+  line-height:1;
+  opacity:.75;
+  filter:drop-shadow(0 0 30px #d4ae5e55);
+}
+.content{
+  position:relative;
+  width:100%;
+  padding:30px;
+  background:linear-gradient(transparent,#000b);
+}
+.content small{
+  color:#e9c78e;
+  letter-spacing:2px;
+  font-size:11px;
+}
+.content h2{
+  font-family:Georgia,serif;
+  font-size:clamp(28px,4vw,40px);
+  margin:15px 0;
+}
+.content p{
+  color:#dedad3;
+  line-height:1.6;
+  min-height:55px;
+}
+.open{
+  display:inline-block;
+  margin-top:12px;
+  padding:12px 20px;
+  border:1px solid #e4bf80;
+  color:#e4bf80;
+  border-radius:8px;
+  font-weight:bold;
+}
+.collection:hover .open{
+  background:#e4bf80;
+  color:#181511;
+}
+.soon{
+  text-align:center;
+  margin-top:45px;
+  color:#a5a9b3;
+  font-size:14px;
+}
+footer{
+  border-top:1px solid #343943;
+  padding:30px;
+  text-align:center;
+  color:#a5a9b3;
+  font-size:13px;
+}
+@media(max-width:700px){
+  .collection-grid{grid-template-columns:1fr}
+  .collection{min-height:340px}
+  .hero{padding:25px 0 35px}
+  .topnav{gap:14px}
+  .art{font-size:100px}
+}
+@media(prefers-reduced-motion:reduce){
+  .collection{transition:none}
+}
+</style>
+</head>
+
+<body>
+<header>
+<div>
+  <a class="brand" href="/">SCREEN<span>CAPS</span></a>
+  <p class="subtitle">Кино в кадрах · каталог фильмов и сериалов</p>
+  <nav class="topnav">
+    <a href="/">Каталог</a>
+    <a href="/updates.html">Обновления</a>
+    <a href="/collections.html" aria-current="page">Коллекции</a>
+    <a href="/services.html">Услуги</a>
+    <a href="/about.html">О проекте</a>
+    <a href="/team.html">В команду</a>
+    <a href="https://vk.ru/screencaps" target="_blank" rel="noopener noreferrer">Группа ВКонтакте</a>
+  </nav>
+</div>
+</header>
+
+<main>
+<section class="hero">
+  <small>SCREENCAPS · COLLECTIONS</small>
+  <h1>Коллекции</h1>
+  <p>Любимые киновселенные, атмосферные истории и тематические подборки. Откройте для себя кино в кадрах.</p>
+</section>
+
+<section class="collection-grid">
+
+<a class="collection panem" href="/hunger-games.html">
+  <div class="art" aria-hidden="true">🔥</div>
+  <div class="content">
+    <small>КИНОВСЕЛЕННАЯ</small>
+    <h2>Голодные игры</h2>
+    <p>Добро пожаловать в Панем. Все фильмы легендарной кинофраншизы в одной коллекции.</p>
+    <span class="open">Открыть коллекцию →</span>
+  </div>
+</a>
+
+<a class="collection christmas" href="/christmas.html">
+  <div class="art" aria-hidden="true">🎄</div>
+  <div class="content">
+    <small>ПРАЗДНИЧНАЯ КОЛЛЕКЦИЯ</small>
+    <h2>Новый год и Рождество</h2>
+    <p>Любимые праздничные фильмы, мультфильмы, рождественские эпизоды сериалов и специальные выпуски.</p>
+    <span class="open">Открыть коллекцию →</span>
+  </div>
+</a>
+
+</section>
+
+<p class="soon">Коллекции SCREENCAPS будут пополняться новыми произведениями и тематическими подборками.</p>
+</main>
+
+<footer>
+  <p>SCREENCAPS · Кино в кадрах</p>
+  <a href="/privacy.html">Политика конфиденциальности</a>
+</footer>
+
+</body>
+</html>
