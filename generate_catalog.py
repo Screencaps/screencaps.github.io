@@ -447,6 +447,50 @@ def build(sheets, template):
     import json
 
     christmas_records = []
+        # Загрузка подтверждённых праздничных эпизодов
+    collections_url = BASE + '?' + urlencode({
+        'gid': '403992978',
+        'single': 'true',
+        'output': 'csv'
+    })
+
+    collections_request = urllib.request.Request(
+        collections_url,
+        headers={
+            'User-Agent': 'SCREENCAPS catalog builder'
+        }
+    )
+
+    with urllib.request.urlopen(
+        collections_request, timeout=60
+    ) as response:
+        reader = csv.DictReader(
+            io.StringIO(
+                response.read().decode('utf-8-sig')
+            )
+        )
+
+        required = {
+            'ID коллекции',
+            'ID произведения',
+            'ID серии',
+            'Название эпизода',
+            'Статус'
+        }
+
+        if not required.issubset(
+            set(reader.fieldnames or [])
+        ):
+            raise ValueError(
+                'Неверные заголовки листа Коллекции'
+            )
+
+        collection_rows = [
+            {k: (v or '').strip()
+             for k, v in row.items()
+             if k is not None}
+            for row in reader
+        ]
 
     holiday_pattern = re.compile(
         r'\b(?:рождеств\w*|рождествен\w*|'
@@ -471,6 +515,40 @@ def build(sheets, template):
         'S00242-S02E11':
             'Как Лили украла Рождество'
     }
+        # Автоматическое пополнение коллекции
+    episode_parents = {
+        ep['ID серии']: ep['ID произведения']
+        for ep in sheets['Серии']
+        if ep.get('ID серии')
+    }
+
+    for item in collection_rows:
+        if item.get('ID коллекции') != 'christmas':
+            continue
+
+        eid = item.get('ID серии', '')
+        parent = item.get('ID произведения', '')
+        status = item.get('Статус', '').casefold()
+
+        if not eid or episode_parents.get(eid) != parent:
+            continue
+
+        if status == 'отклонено':
+            confirmed_episodes.pop(eid, None)
+            continue
+
+        if status != 'подтверждено':
+            continue
+
+        confirmed_episodes[eid] = (
+            item.get('Название эпизода')
+            or confirmed_episodes.get(eid, '')
+        )
+
+    print(
+        f'Christmas confirmed episodes: '
+        f'{len(confirmed_episodes)}'
+    )
 
     parents = {
         r['ID']: (category, r)
