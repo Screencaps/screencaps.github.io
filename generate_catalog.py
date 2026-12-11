@@ -38,27 +38,33 @@ def read_special_sheet():
         return [{k:(v or '').strip() for k,v in r.items() if k is not None} for r in reader]
 
 
-def special_material_key(raw, kind):
+def special_material_keys(raw, kind):
     urls = vk_urls(raw)
-    if len(urls) != 1 or len(raw.split()) != 1:
-        raise ValueError('Ожидалась одна ссылка специального выпуска')
-    path = urlsplit(urls[0]).path
-    m = re.fullmatch('/'+kind+r'(-?\d+_\d+)', path)
-    if not m:
-        raise ValueError('Некорректная ссылка специального выпуска: '+raw)
-    return kind+m[1]
+    keys = set()
+    if not urls or len(urls) != len(raw.split()):
+        raise ValueError('Некорректные ссылки: '+raw)
+    for url in urls:
+        m = re.fullmatch('/'+kind+r'(-?\d+_\d+)', urlsplit(url).path)
+        if not m or kind+m[1] in keys:
+            raise ValueError('Некорректная или повторная ссылка: '+url)
+        keys.add(kind+m[1])
+    return keys
 
 
 def special_plan(sheets, rows):
     parents = {r['ID']: c for c,r in rows}
     ids = set(parents) | {r.get('ID серии','') for r in sheets['Серии']}
-    used = set()
+    used = {}
+    transferred = {}
+    episodes = {}
+    for ep in sheets['Серии']:
+        episodes.setdefault(ep.get('ID серии'), []).append(ep)
     # Detect cross-catalog collisions independent of vk.ru/vk.com spelling.
     for r in [r for c,r in rows] + sheets['Серии']:
         for field,kind in [('Альбом ВК','album'),('Пост ВК','wall')]:
             for url in vk_urls(r.get(field,'')):
                 match = re.fullmatch('/'+kind+r'(-?\d+_\d+)', urlsplit(url).path)
-                if match: used.add(kind+match[1])
+                if match: used.setdefault(kind+match[1], set()).add(r.get('ID серии') or r.get('ID'))
     result = {}
     positions = set()
     for r in sheets['Специальные выпуски']:
@@ -75,14 +81,27 @@ def special_plan(sheets, rows):
         if season < 0 or order < 1 or (parent,season,order) in positions:
             raise ValueError(f'Некорректный порядок спецвыпуска: {ident}')
         positions.add((parent,season,order))
+        source = r.get('Исходный ID серии','')
+        if source:
+            matches = episodes.get(source, [])
+            if len(matches) != 1 or source in transferred:
+                raise ValueError(f'Неоднозначный исходный ID: {source}')
+            ep = matches[0]
+            if ep.get('ID произведения') != parent or int(ep['Сезон']) != season or not published(ep):
+                raise ValueError(f'Несовпадение исходной серии: {source}')
         for field,kind in [('Альбом ВК','album'),('Пост ВК','wall')]:
-            key = special_material_key(r.get(field,''),kind)
-            if key in used: raise ValueError(f'Повтор материала спецвыпуска: {ident} {key}')
-            used.add(key)
+            keys = special_material_keys(r.get(field,''),kind)
+            if source and keys != special_material_keys(ep.get(field,''),kind):
+                raise ValueError(f'Несовпадение ссылок: {source}')
+            for key in keys:
+                if key in used and (not source or used[key] != {source}):
+                    raise ValueError(f'Повтор материала спецвыпуска: {ident} {key}')
+                used[key] = {ident}
+        if source: transferred[source] = (parent, ident)
         result.setdefault(parent,{}).setdefault(season,[]).append(r)
     for groups in result.values():
         for items in groups.values(): items.sort(key=lambda r:int(r['Порядок']))
-    return result
+    return result, transferred
 
 
 def special_section(parent, season, items):
@@ -297,7 +316,11 @@ def build(sheets, template):
             if ident in seen: raise ValueError(f'Повтор ID: {ident}')
             seen.add(ident); rows.append((category,r))
     combined_labels, combined_aliases = combined_plan(sheets, rows)
-    special_groups = special_plan(sheets, rows)
+    special_groups, transferred = special_plan(sheets, rows)
+    if set(transferred) & (set(combined_labels) | set(combined_aliases)):
+        raise ValueError('Спецвыпуск пересекается с объединённой серией')
+    sheets = dict(sheets)
+    sheets['Серии'] = [ep for ep in sheets['Серии'] if ep.get('ID серии') not in transferred]
     local_posters = prepare_posters(rows, ROOT)
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir(); (OUT/'films').mkdir(); (OUT/'episodes').mkdir()
@@ -443,268 +466,10 @@ def build(sheets, template):
         body+='<p><button type="button" onclick="navigator.clipboard.writeText(location.origin+location.pathname).then(()=>this.textContent=\'Ссылка скопирована\').catch(()=>prompt(\'Ссылка\',location.origin+location.pathname))">Скопировать ссылку на карточку</button></p></article></section></main>'
         (OUT/path).write_text(h+body+footer+banner+'</body></html>',encoding='utf-8')
         links.append((ident,path,title))
-            # Новогодняя коллекция SCREENCAPS
-    import json
-
-    christmas_records = []
-        # Загрузка подтверждённых праздничных эпизодов
-    collections_url = BASE + '?' + urlencode({
-        'gid': '403992978',
-        'single': 'true',
-        'output': 'csv'
-    })
-
-    collections_request = urllib.request.Request(
-        collections_url,
-        headers={
-            'User-Agent': 'SCREENCAPS catalog builder'
-        }
-    )
-
-    with urllib.request.urlopen(
-        collections_request, timeout=60
-    ) as response:
-        reader = csv.DictReader(
-            io.StringIO(
-                response.read().decode('utf-8-sig')
-            )
-        )
-
-        required = {
-            'ID коллекции',
-            'ID произведения',
-            'ID серии',
-            'Название эпизода',
-            'Статус'
-        }
-
-        if not required.issubset(
-            set(reader.fieldnames or [])
-        ):
-            raise ValueError(
-                'Неверные заголовки листа Коллекции'
-            )
-
-        collection_rows = [
-            {k: (v or '').strip()
-             for k, v in row.items()
-             if k is not None}
-            for row in reader
-        ]
-
-    holiday_pattern = re.compile(
-        r'\b(?:рождеств\w*|рождествен\w*|'
-        r'новогод\w*|новый год|нового года|'
-        r'christmas|xmas|new year|yuletide)\b',
-        re.I
-    )
-
-    confirmed_works = {
-        'F00037', 'F00054', 'F00155',
-        'F00238', 'F00254', 'F00267',
-        'M00027', 'M00045', 'M00047',
-        'M00074', 'M00088', 'M00096',
-        'M00112', 'M00117', 'M00191',
-        'M00199', 'M00219', 'M00221',
-        'M00241', 'M00257', 'S00839'
-    }
-
-    confirmed_episodes = {
-        'S00176-S07E10':
-            'Эпизод с праздничным броненосцем',
-        'S00242-S02E11':
-            'Как Лили украла Рождество'
-    }
-        # Автоматическое пополнение коллекции
-    episode_parents = {
-        ep['ID серии']: ep['ID произведения']
-        for ep in sheets['Серии']
-        if ep.get('ID серии')
-    }
-
-    for item in collection_rows:
-        if item.get('ID коллекции') != 'christmas':
-            continue
-
-        eid = item.get('ID серии', '')
-        parent = item.get('ID произведения', '')
-        status = item.get('Статус', '').casefold()
-
-        if not eid or episode_parents.get(eid) != parent:
-            continue
-
-        if status == 'отклонено':
-            confirmed_episodes.pop(eid, None)
-            continue
-
-        if status != 'подтверждено':
-            continue
-
-        confirmed_episodes[eid] = (
-            item.get('Название эпизода')
-            or confirmed_episodes.get(eid, '')
-        )
-
-    print(
-        f'Christmas confirmed episodes: '
-        f'{len(confirmed_episodes)}'
-    )
-
-    parents = {
-        r['ID']: (category, r)
-        for category, r in rows
-    }
-
-    for category, r in rows:
-        ident = r['ID']
-
-        titles = (
-            r.get('Русское название', '') + ' ' +
-            r.get('Оригинальное название', '')
-        )
-
-        is_holiday = (
-            ident in confirmed_works or
-            bool(holiday_pattern.search(titles))
-        )
-
-        if not is_holiday:
-            continue
-
-        if category not in {
-            'Фильмы', 'Мультфильмы', 'Сериалы'
-        }:
-            continue
-
-        if category == 'Сериалы':
-            if ident not in confirmed_works:
-                continue
-
-        available = bool(
-            vk_urls(r.get('Альбом ВК', '')) or
-            vk_urls(r.get('Пост ВК', ''))
-        )
-
-        if category == 'Сериалы':
-            available = any(
-                ep.get('ID произведения') == ident
-                and material_ready(ep)
-                for ep in sheets['Серии']
-            )
-
-        date = update_date(r.get('Дата добавления'))
-
-        christmas_records.append({
-            'id': ident,
-            'title': r['Русское название'],
-            'original': r.get('Оригинальное название', ''),
-            'category': category,
-            'year': r.get('Год выпуска', ''),
-            'country': r.get('Страна', ''),
-            'poster': poster_for(r),
-            'href': '/films/' + ident + '.html',
-            'available': available,
-            'added': date.isoformat() if date else ''
-        })
-
-    episode_categories = {
-        'Сериалы': 'Серии сериалов',
-        'Мультсериалы': 'Серии мультсериалов',
-        'Дорамы': 'Серии дорам'
-    }
-
-    for ep in sheets['Серии']:
-        eid = ep.get('ID серии', '')
-        parent = parents.get(ep.get('ID произведения'))
-
-        if not parent or eid not in confirmed_episodes:
-            continue
-
-        target = combined_aliases.get(eid, eid)
-
-        if target not in episode_pages:
-            continue
-
-        category, r = parent
-
-        if category not in episode_categories:
-            continue
-
-        date = update_date(
-            ep.get('Дата обновления материалов')
-        )
-
-        christmas_records.append({
-            'id': eid,
-            'title': r['Русское название'],
-            'original': r.get('Оригинальное название', ''),
-            'category': episode_categories[category],
-            'year': r.get('Год выпуска', ''),
-            'country': r.get('Страна', ''),
-            'poster': poster_for(r),
-            'episode': (
-                'Сезон ' + ep['Сезон'] +
-                ' · Серия ' + ep['Номер серии']
-            ),
-            'episodeTitle': confirmed_episodes[eid],
-            'href': episode_pages[target],
-            'available': material_ready(ep)
-                or eid in combined_aliases,
-            'added': date.isoformat() if date else ''
-        })
-
-    for parent_id, groups in special_groups.items():
-        category, r = parents[parent_id]
-
-        for season, items in groups.items():
-            for special in items:
-                titles = (
-                    special.get('Русское название', '') +
-                    ' ' +
-                    special.get('Оригинальное название', '')
-                )
-
-                if not holiday_pattern.search(titles):
-                    continue
-
-                sid = special['ID спецвыпуска']
-
-                date = update_date(
-                    special.get('Дата добавления')
-                )
-
-                christmas_records.append({
-                    'id': sid,
-                    'title': r['Русское название'],
-                    'episodeTitle': special['Русское название'],
-                    'category': 'Спецвыпуски',
-                    'year': r.get('Год выпуска', ''),
-                    'country': r.get('Страна', ''),
-                    'poster': poster_for(r),
-                    'href': '/films/' + parent_id +
-                            '.html#' + sid,
-                    'available': True,
-                    'added': date.isoformat() if date else ''
-                })
-
-    christmas_records = list({
-        item['href']: item
-        for item in christmas_records
-    }.values())
-
-    (OUT / 'christmas-data.json').write_text(
-        json.dumps(
-            christmas_records,
-            ensure_ascii=False,
-            indent=2
-        ),
-        encoding='utf-8'
-    )
-
-    print(
-        f'Christmas collection: '
-        f'{len(christmas_records)} materials'
-    )
+    for source, (parent, special_id) in transferred.items():
+        target = f'/films/{parent}.html#{special_id}'
+        (OUT/'episodes'/f'{source}.html').write_text(
+            f'<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url={e(target)}"></head><body><a href="{e(target)}">Специальный выпуск</a></body></html>', encoding='utf-8')
     write_episode_aliases(OUT, combined_aliases)
     for old,new in combined_aliases.items():
         episode_pages[old]=episode_pages[new]
@@ -748,42 +513,6 @@ def build(sheets, template):
     index=index.replace('</head>',LIBRARY_TAG+'</head>',1)
     write_library(head, footer, banner, rows, sheets, episode_pages, poster_for)
     (OUT/'index.html').write_text(index,encoding='utf-8')
-        # Единое меню коллекций на всех страницах.
-    for page_path in OUT.rglob('*.html'):
-        page_text = page_path.read_text(encoding='utf-8')
-
-        updated = re.sub(
-            r'<a\b[^>]*href=["\']/?hunger-games\.html["\'][^>]*>\s*Голодные игры\s*</a>',
-            '<a href="/collections.html">Коллекции</a>',
-            page_text,
-            flags=re.I
-        )
-
-        def add_collections_nav(match):
-            nav = match.group(0)
-            if '/collections.html' in nav:
-                return nav
-            return nav.replace(
-                '</nav>',
-                '<a href="/collections.html">Коллекции</a></nav>',
-                1
-            )
-
-        updated = re.sub(
-            r'<nav\b[^>]*class="[^"]*\btopnav\b[^"]*"[^>]*>.*?</nav>',
-            add_collections_nav,
-            updated,
-            flags=re.S
-        )
-
-        if updated != page_text:
-            page_path.write_text(updated, encoding='utf-8')
-
-    for collection_file in ('collections.html', 'christmas.html'):
-        if (OUT / collection_file).is_file():
-            urls.append(SITE + collection_file)
-
-    print('Collections navigation updated')
     ns='http://www.sitemaps.org/schemas/sitemap/0.9'; ET.register_namespace('',ns)
     tree=ET.Element(f'{{{ns}}}urlset')
     for url in urls: ET.SubElement(ET.SubElement(tree,f'{{{ns}}}url'),f'{{{ns}}}loc').text=url
