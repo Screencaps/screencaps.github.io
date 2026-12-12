@@ -9,6 +9,8 @@ from PIL import Image, ImageDraw, ImageFont
 SITE = 'https://screencaps.github.io'
 NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'
 SHARE = SITE + '/assets/sc-share.png'
+INFO_PAGES = ('index.html', 'services.html', 'about.html', 'privacy.html', 'team.html', 'updates.html', 'hunger-games.html', 'collections.html', 'christmas.html', 'faq.html', 'rights.html')
+ROOT_PAGES = set(INFO_PAGES) | {'404.html', 'report.html', 'favorites.html', 'history.html'}
 SEARCH = "// SC_UI05: normalized, cached search.\nconst scSearchCache = new WeakMap();\nconst scSearchNorm = s => String(s||'').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();\nfunction scOneEdit(a,b){\n if(a===b)return true;\n if(Math.abs(a.length-b.length)>1)return false;\n if(a.length===b.length){let d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])d.push(i);return d.length===1||(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]]);}\n if(a.length>b.length)[a,b]=[b,a];let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;}else{if(++d>1)return false;j++;}}return true;\n}\nlet scLastQuery=null,scLastTokens=[];\nfunction scMatches(f,q){\n if(!q)return true;if(q!==scLastQuery){scLastQuery=q;scLastTokens=q.split(' ');}\n let h=scSearchCache.get(f);if(!h){const full=scSearchNorm((f.title||'')+' '+(f.original||''));h={full,words:full.split(' ')};scSearchCache.set(f,h);}\n return scLastTokens.every(t=>h.full.includes(t)||(t.length>=5&&h.words.some(w=>w.length>=4&&scOneEdit(t,w))));\n}\nfunction scSuggestions(rows,q){const list=document.getElementById('sc-search-suggestions');if(!list)return;list.replaceChildren();if(q.length<2)return;const seen=new Set();for(const f of rows){const t=f.title;if(!t||seen.has(t))continue;seen.add(t);const o=document.createElement('option');o.value=t;if(f.original)o.label=f.original;list.append(o);if(seen.size===8)break;}}\n"
 CSS = "<style id=\"sc-ui03-responsive\">\n#catalog .filters label,#catalog .results label,#catalog .movie,#catalog .info{min-width:0} #catalog .info{overflow-wrap:anywhere} #catalog select{max-width:100%} #catalog .poster img{display:block} #catalog .bar button{max-width:100%;overflow-wrap:anywhere} #catalog .movie .info{min-width:0}\n@media(max-width:600px){#catalog .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#catalog .filters select{min-width:0;width:100%}#catalog #genres{min-width:0}#catalog #cards{gap:10px}#catalog .info{padding:9px}#catalog .info strong{font-size:15px}#catalog #search{font-size:16px}#catalog .bar button,#catalog .pager button{min-height:44px}#catalog .results label{max-width:100%}header .topnav,footer .topnav{gap:10px}header .topnav a,footer .topnav a{overflow-wrap:anywhere}}\n@media(max-width:340px){#catalog .filters{grid-template-columns:minmax(0,1fr)}#catalog #cards{grid-template-columns:repeat(2,minmax(0,1fr))}}\n</style>"
 REPL = [
@@ -86,7 +88,8 @@ def apply_ui05(root):
         if not (root/name).is_file():
             raise ValueError('UI05 missing ' + name)
     changes = {}
-    files = [*sorted(root.glob('*.html')), *sorted((root/'films').glob('*.html')), *sorted((root/'episodes').glob('*.html'))]
+    # Leave old templates and search-engine verification files untouched.
+    files = [*sorted(p for p in root.glob('*.html') if p.name in ROOT_PAGES), *sorted((root/'films').glob('*.html')), *sorted((root/'episodes').glob('*.html'))]
     for p in files:
         if p.is_symlink() or not p.resolve().is_relative_to(root):
             raise ValueError('Unsafe generated path')
@@ -101,6 +104,8 @@ def apply_ui05(root):
         if rel not in ('404.html','faq.html'):
             def nav(m):
                 n = m.group()
+                if (root/'collections.html').is_file() and 'href="/collections.html"' not in n:
+                    n = n.replace('</nav>', '<a href="/collections.html">Коллекции</a></nav>', 1)
                 return n if 'href="/faq.html"' in n else n.replace('</nav>', '<a href="/faq.html">Помощь</a></nav>', 1)
             s = re.sub(r'<nav\b[^>]*class="[^"]*\btopnav\b[^"]*"[^>]*>.*?</nav>', nav, s, flags=re.S)
         work = rel.startswith(('films/','episodes/'))
@@ -114,7 +119,7 @@ def apply_ui05(root):
             s = replace_once(s, '</main>', '<p class="panel"><a data-sc-ui04-report href="'+link+'">Сообщить об ошибке</a></p></main>')
         if rel != '404.html' and s.count('</footer>') == 1 and 'data-sc-ui04-footer' not in s:
             s = s.replace('</footer>', '<p data-sc-ui04-footer><a href="/rights.html">Правообладателям</a> · <a href="/report.html">Сообщить об ошибке</a></p></footer>', 1)
-        if rel in ('index.html','faq.html','rights.html'):
+        if rel in INFO_PAGES:
             h = head(s)
             title = re.search(r'<title>(.*?)</title>', s, re.S|re.I)
             desc = h.meta.get('description',[])
@@ -163,8 +168,8 @@ def apply_ui05(root):
         raise ValueError('Invalid sitemap or duplicate URLs')
     if any(SITE+'/'+p in locs for p in ('404.html','report.html')):
         raise ValueError('Noindex page in sitemap')
-    for name in ('faq.html','rights.html'):
-        if SITE+'/'+name not in locs:
+    for name in ('faq.html','rights.html','collections.html','christmas.html'):
+        if (root/name).is_file() and SITE+'/'+name not in locs:
             ET.SubElement(ET.SubElement(tree.getroot(),f'{{{NS}}}url'),f'{{{NS}}}loc').text=SITE+'/'+name
     ET.register_namespace('', NS)
     render_share(root/'assets/sc-share.png')
