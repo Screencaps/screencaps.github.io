@@ -517,6 +517,8 @@ def build(sheets, template):
     tree=ET.Element(f'{{{ns}}}urlset')
     for url in urls: ET.SubElement(ET.SubElement(tree,f'{{{ns}}}url'),f'{{{ns}}}loc').text=url
     ET.ElementTree(tree).write(OUT/'sitemap.xml',encoding='utf-8',xml_declaration=True)
+    from ui05_site import apply_ui05
+    apply_ui05(OUT)
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
