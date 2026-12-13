@@ -75,34 +75,7 @@ def main():
                     assert items.count()<=20
                     links=g.locator('li a').evaluate_all('(a)=>a.map(e=>e.getAttribute("href"))')
                     assert len(links)==len(set(links)) and all(re.fullmatch(r'/films/[A-Za-z0-9_-]+\.html',u) for u in links)
-                    nums=[int(re.search(r' — (\d+) просмотров
-                name=page.locator('#cards .movie .info strong').first.inner_text()
-                start=time.monotonic()
-                page.locator('#search').fill(name)
-                page.wait_for_function("(name)=>Array.from(document.querySelectorAll('#cards .movie .info strong')).some(e=>e.textContent===name)",arg=name,timeout=20000)
-                print('LIVE search ms:',round((time.monotonic()-start)*1000),flush=True)
-                page.locator('#search').fill('')
-                for width in (320,390,768,1440):
-                    page.set_viewport_size({'width':width,'height':900})
-                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),width
-                print('LIVE responsive, search, stats, snapshot PASS',flush=True)
-                groups.first.locator('summary').click()
-                with page.expect_response(lambda r:r.request.is_navigation_request() and r.url==SITE+target,timeout=60000) as nav:
-                    groups.first.locator('li a').first.click()
-                assert nav.value.status==200
-                page.wait_for_url(SITE+target,wait_until='domcontentloaded',timeout=60000)
-                page.locator('#detail h2').wait_for()
-                print('LIVE UI09 ranked work link HTTP 200 PASS',flush=True)
-            assert not errors,errors
-            page.close()
-            ctx.unroute_all(behavior='wait')
-            ctx.close()
-        browser.close()
-    print('LIVE median first card ms:',statistics.median(samples),'samples:',samples,flush=True)
-    print('UI09 LIVE PASS',flush=True)
-
-if __name__=='__main__':main()
-,li.inner_text()).group(1)) for li in items.all()]
+                    nums=[int(re.search(r' — (\d+) просмотров\Z',li.inner_text()).group(1)) for li in items.all()]
                     assert nums==sorted(nums,reverse=True) and all(n>0 for n in nums)
                     totals.append({'positions':len(nums),'views':sum(nums)})
                     g.locator('summary').click()
@@ -126,7 +99,16 @@ if __name__=='__main__':main()
                     page.set_viewport_size({'width':width,'height':900})
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),width
                 print('LIVE responsive, search, stats, snapshot PASS',flush=True)
+                groups.first.locator('summary').click()
+                with page.expect_response(lambda r:r.request.is_navigation_request() and r.url==SITE+target,timeout=60000) as nav:
+                    groups.first.locator('li a').first.click()
+                assert nav.value.status==200
+                page.wait_for_url(SITE+target,wait_until='domcontentloaded',timeout=60000)
+                page.locator('#detail h2').wait_for()
+                print('LIVE UI09 ranked work link HTTP 200 PASS',flush=True)
             assert not errors,errors
+            page.close()
+            ctx.unroute_all(behavior='wait')
             ctx.close()
         browser.close()
     print('LIVE median first card ms:',statistics.median(samples),'samples:',samples,flush=True)
