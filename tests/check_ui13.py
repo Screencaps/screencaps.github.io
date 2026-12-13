@@ -43,7 +43,7 @@ def main():
                 assert u.similarity(items[ident],items[i]) is not None
                 assert (root/'films'/f'{i}.html').is_file()
             assert block.count('loading="lazy" decoding="async"')==len(ids)
-            assert '<script' not in block and 'vk.ru/' not in block
+            assert '<script' not in block and 'href="https://vk' not in block
             samples.setdefault(items[ident]['category'],ident)
             changed+=1
             links+=len(ids)
