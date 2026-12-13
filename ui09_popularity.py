@@ -35,6 +35,13 @@ def get_report(token,start,end):
         # Do not log request/response contents, tokens, or raw visitor URLs.
         with urllib.request.urlopen(req,timeout=20) as r:
             payload=json.load(r)
+        if os.environ.get('SC_METRIKA_DIAGNOSTICS')=='1':
+            info={k:payload[k] for k in ('sampled','sample_share','total_rows','total_rows_rounded','data_lag') if type(payload.get(k)) in (bool,int,float)}
+            info['row_count']=len(payload['data']) if isinstance(payload.get('data'),list) else None
+            info['dates_match']=payload.get('query',{}).get('date1')==start.isoformat() and payload.get('query',{}).get('date2')==end.isoformat()
+            info['totals']=payload['totals'] if isinstance(payload.get('totals'),list) and all(type(v) in (int,float) for v in payload['totals']) else None
+            info['offset']=offset
+            print('METRIKA SAFE STRUCTURE:',json.dumps(info),flush=True)
         if payload.get('sampled') is not False or payload.get('sample_share',1)!=1:
             raise ValueError('Sampled report')
         n=payload.get('total_rows')
