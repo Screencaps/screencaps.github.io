@@ -319,6 +319,7 @@ def build(sheets, template):
     special_groups, transferred = special_plan(sheets, rows)
     if set(transferred) & (set(combined_labels) | set(combined_aliases)):
         raise ValueError('Спецвыпуск пересекается с объединённой серией')
+    original_sheets = sheets
     sheets = dict(sheets)
     sheets['Серии'] = [ep for ep in sheets['Серии'] if ep.get('ID серии') not in transferred]
     local_posters = prepare_posters(rows, ROOT)
@@ -521,6 +522,8 @@ def build(sheets, template):
     apply_header(OUT)
     from ui05_site import apply_ui05
     apply_ui05(OUT)
+    from ui08_speed import apply_speed
+    apply_speed(OUT, rows, original_sheets, episode_pages, vk_urls)
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
