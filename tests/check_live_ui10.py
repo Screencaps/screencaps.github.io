@@ -21,7 +21,11 @@ def main():
     for i in range(60):
         try:
             home,ms=get('/')
-            if b'scSnapshotActive' in home and b'catalog-index-' in home and b'id="sc-popularity-style"' in home and b'class="sc-pop-card"' in home and b'id="sc-home"' in home and b'id="sc-winter-title"' in home:break
+            if b'scSnapshotActive' in home and b'catalog-index-' in home and b'id="sc-popularity-style"' in home and b'class="sc-pop-card"' in home and b'id="sc-home"' in home and b'id="sc-winter-title"' in home:
+                css,_=get('/assets/sc-winter.css')
+                data,_=get('/christmas-data.json')
+                records=json.loads(data)
+                if b'body{background:#101218;' in css and isinstance(records,list) and records:break
         except Exception as e:print('Waiting for deployment:',str(e),flush=True)
         time.sleep(10)
     else:raise AssertionError('UI10 not visible on public site')
@@ -32,6 +36,9 @@ def main():
     winter,_=get('/christmas.html')
     assert b'/assets/hunger-games/theme.css' in panem
     assert b'id="snow-toggle"' in winter
+    assert len(records)==len({r['href'] for r in records})
+    assert all(r.get('title') and r.get('category') for r in records)
+    print('LIVE CHRISTMAS DATA count:',len(records),flush=True)
     print('LIVE UI10 separate collections PASS',flush=True)
     path=re.search(rb'const scFastPath="(/assets/catalog-index-[a-f0-9]+\.json)"',home)
     assert path,'Snapshot URL missing'
@@ -72,6 +79,9 @@ def main():
             if i==0:
                 refuse=page.locator('#sc-refuse')
                 if refuse.is_visible():refuse.click()
+                assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(16, 18, 24)'
+                assert page.locator('#sc-popularity').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(25, 29, 38)'
+                print('LIVE UI10 graphite colors PASS',flush=True)
                 showcase=page.locator('#sc-home')
                 assert showcase.count()==1
                 assert showcase.locator('#sc-winter-title').is_visible()
@@ -151,7 +161,30 @@ def main():
                 page.locator('#detail h2').wait_for()
                 assert page.locator('#detail h2').inner_text().strip()==target_title
                 assert page.locator('link[href="/assets/sc-winter.css"]').count()==1
-                print('LIVE UI09 ranked work link HTTP 200 and UI10 winter detail PASS',flush=True)
+                assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(16, 18, 24)'
+                print('LIVE UI09 ranked work link HTTP 200 and UI10 graphite detail PASS',flush=True)
+                page.goto(SITE+'/christmas.html',wait_until='domcontentloaded',timeout=60000)
+                page.wait_for_function("document.querySelectorAll('#items .item').length>0",timeout=60000)
+                assert int(page.locator('#total').inner_text())==len(records)
+                assert page.locator('#items .item').count()==len(records)
+                assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(16, 18, 24)'
+                for width in (320,390,768,1440):
+                    page.set_viewport_size({'width':width,'height':900})
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),width
+                page.locator('#search').fill(records[0]['title'])
+                assert 0<page.locator('#items .item').count()<=len(records)
+                page.locator('#search').fill('')
+                assert page.locator('#items .item').count()==len(records)
+                before=page.locator('#snow-toggle').get_attribute('aria-pressed')
+                page.locator('#snow-toggle').click()
+                assert page.locator('#snow-toggle').get_attribute('aria-pressed')!=before
+                first=page.locator('#items .item').first
+                href=first.get_attribute('href')
+                get(href.split('#')[0])
+                im=first.locator('img')
+                im.scroll_into_view_if_needed()
+                page.wait_for_function("im=>im.complete && im.naturalWidth>0",arg=im.element_handle(),timeout=30000)
+                print('LIVE CHRISTMAS populated cards, filters, mobile, snow, poster and link PASS:',len(records),flush=True)
             assert not errors,errors
             page.close()
             ctx.unroute_all(behavior='wait')
