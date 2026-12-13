@@ -57,7 +57,12 @@ def browser_check(root):
             expect(page.locator('main')).to_be_focused()
             for width in (320,390,768,1440):
                 page.set_viewport_size({'width':width,'height':900})
-                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(path,width)
+                overflow=page.evaluate("""()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,items:[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,cls:String(e.className).slice(0,100),right:Math.round(e.getBoundingClientRect().right)}))})""")
+                if overflow['scroll']>overflow['width']+1:
+                    print('UI19 OVERFLOW',path,width,json.dumps(overflow,ensure_ascii=False),flush=True)
+                    raise AssertionError((path,width,overflow))
+                if path in ('/rights.html','/report.html','/faq.html'):
+                    assert page.evaluate("""()=>[...document.querySelectorAll('main .panel h1,main .panel a.btn')].every(e=>e.scrollWidth<=e.clientWidth+1)"""),(path,width,'support text reflow')
             assert not page.locator('main script[src^="http:"]').count()
         # Exercise the legacy URL branch with the real generated snapshot already loaded.
         # Avoid legacy Google Sheets network reads; simulate routeContent using actual snapshot data.
