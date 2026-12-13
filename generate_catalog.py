@@ -319,6 +319,7 @@ def build(sheets, template):
     special_groups, transferred = special_plan(sheets, rows)
     if set(transferred) & (set(combined_labels) | set(combined_aliases)):
         raise ValueError('Спецвыпуск пересекается с объединённой серией')
+    original_sheets = sheets
     sheets = dict(sheets)
     sheets['Серии'] = [ep for ep in sheets['Серии'] if ep.get('ID серии') not in transferred]
     local_posters = prepare_posters(rows, ROOT)
@@ -497,7 +498,7 @@ def build(sheets, template):
     poster_json=json.dumps(poster_map,ensure_ascii=True).replace('<','\\u003c')
     old_poster = "function poster(f){const p=el('div','🎬','poster');if(f.poster&&/^https?:\\/\\//i.test(f.poster)){const im=el('img');im.src=f.poster;im.alt=f.title;im.loading='lazy';im.onerror=()=>im.remove();p.append(im);p.firstChild.remove()}return p}"
     if old_poster not in index: raise ValueError('Не найдена функция постеров в index.html')
-    new_poster = "const localPosters=new Map(Object.entries("+poster_json+"));function poster(f){const p=el('div','','poster'),im=el('img');const candidates=[...new Set([localPosters.get(f.id),f.poster,'/assets/posters/placeholder.svg'].filter(x=>x&&(/^https:\\/\\//i.test(x)||x==='/assets/posters/placeholder.svg')))];let i=0;im.alt=f.title;im.loading='lazy';im.onerror=()=>{i++;if(i<candidates.length)im.src=candidates[i];else{im.remove();p.textContent='🎬'}};p.append(im);im.src=candidates[0];return p}"
+    new_poster = "const localPosters=new Map(Object.entries("+poster_json+"));function poster(f){const p=el('div','','poster'),im=el('img');const candidates=[...new Set([localPosters.get(f.id),f.poster,'/assets/posters/placeholder.svg'].filter(x=>x&&(/^https:\\/\\//i.test(x)||x==='/assets/posters/placeholder.svg')))];let i=0;im.alt=f.title;im.loading='lazy';im.decoding='async';im.onerror=()=>{i++;if(i<candidates.length)im.src=candidates[i];else{im.remove();p.textContent='🎬'}};p.append(im);im.src=candidates[0];return p}"
     index=index.replace(old_poster,new_poster,1)
     # A real HTML directory gives crawlers links even without JavaScript.
     directory='<section class="panel"><details><summary>Все страницы произведений</summary>'+''.join(f'<p><a href="/{e(path)}">{e(title)}</a></p>' for _,path,title in links)+'</details></section>'
@@ -521,6 +522,8 @@ def build(sheets, template):
     apply_header(OUT)
     from ui05_site import apply_ui05
     apply_ui05(OUT)
+    from ui08_speed import apply_speed
+    apply_speed(OUT, rows, original_sheets, episode_pages, vk_urls)
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
