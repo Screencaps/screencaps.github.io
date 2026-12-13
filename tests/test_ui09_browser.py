@@ -3,41 +3,63 @@ import json
 import mimetypes
 import statistics
 import time
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from contextlib import contextmanager
 from urllib.parse import urlsplit,unquote
 from playwright.sync_api import sync_playwright
 
-ORIGIN='http://sc-ui09.test'
+@contextmanager
+def serve(root,before):
+    """Serve actual HTTP responses, instead of fulfilling in-flight local routes."""
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self,*args):
+            pass
+        def do_GET(self):
+            path=(root/(unquote(urlsplit(self.path).path).lstrip('/') or 'index.html')).resolve()
+            if not path.is_relative_to(root.resolve()) or not path.is_file():
+                self.send_error(404)
+                return
+            content=before if self.headers.get('X-SC-Test-Variant')=='ui08' and path.name=='index.html' else path.read_bytes()
+            mime=mimetypes.guess_type(path.name)[0] or 'application/octet-stream'
+            if mime.startswith('text/') or mime in ('application/javascript','application/json'):mime+='; charset=utf-8'
+            self.send_response(200)
+            self.send_header('Content-Type',mime)
+            self.send_header('Content-Length',str(len(content)))
+            self.end_headers()
+            try:self.wfile.write(content)
+            except (BrokenPipeError,ConnectionResetError):pass
+    server=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    thread=threading.Thread(target=server.serve_forever,daemon=True)
+    thread.start()
+    try:yield f'http://127.0.0.1:{server.server_port}'
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
 
 def compare(root,before,ranks):
     expected=[[(f'/films/{i}.html',title,str(n)) for i,title,n in items] for items in ranks.values()]
     timings={False:[],True:[]}
-    with sync_playwright() as pw:
+    with serve(root,before) as origin, sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True)
         def run(enabled,interactive):
-            ctx=browser.new_context(viewport={'width':1440,'height':900})
+            ctx=browser.new_context(viewport={'width':1440,'height':900},extra_http_headers={'X-SC-Test-Variant':'ui09' if enabled else 'ui08'},service_workers='block')
             requests=[]
             external=[]
             errors=[]
-            def route(r):
-                u=urlsplit(r.request.url)
-                if u.scheme!='http' or u.netloc!='sc-ui09.test':
-                    external.append(u.hostname)
-                    r.abort()
-                    return
-                path=(root/(unquote(u.path).lstrip('/') or 'index.html')).resolve()
-                if not path.is_relative_to(root.resolve()) or not path.is_file():
-                    r.fulfill(status=404,body='Not found')
-                    return
-                requests.append(path.name)
-                content=before if not enabled and path.name=='index.html' else path.read_bytes()
-                mime=mimetypes.guess_type(path.name)[0] or 'application/octet-stream'
-                if mime.startswith('text/') or mime in ('application/javascript','application/json'):mime+='; charset=utf-8'
-                r.fulfill(status=200,content_type=mime,body=content)
-            ctx.route('**/*',route)
+            def record(r):
+                u=urlsplit(r.url)
+                if u.scheme=='http' and u.netloc==urlsplit(origin).netloc:
+                    requests.append(u.path.rsplit('/',1)[-1])
+                else:external.append(u.hostname)
+            # All external traffic remains blocked; local HTTP is not intercepted.
+            ctx.route(lambda u:urlsplit(u).netloc!=urlsplit(origin).netloc,lambda r:r.abort())
+            ctx.on('request',record)
             page=ctx.new_page()
             page.on('pageerror',lambda e:errors.append(type(e).__name__))
             start=time.monotonic()
-            page.goto(ORIGIN+'/',wait_until='domcontentloaded',timeout=120000)
+            page.goto(origin+'/',wait_until='domcontentloaded',timeout=120000)
             page.wait_for_function("typeof loading!=='undefined' && !loading && scSnapshotActive && !!document.querySelector('#cards .movie')",timeout=120000)
             timings[enabled].append(round((time.monotonic()-start)*1000))
             state=page.evaluate("""()=>({works:data.map(x=>[x.id,x.title,x.type]),stats:document.querySelector('#sc-numbers-grid').innerText,cards:[...document.querySelectorAll('#cards .movie')].map(a=>[a.getAttribute('href'),a.innerText]),count:document.querySelector('#count').innerText})""")
@@ -79,13 +101,20 @@ def compare(root,before,ranks):
                     group.locator('summary').click()
                     link=group.locator('li a').first
                     target=link.get_attribute('href')
-                    with page.expect_navigation(wait_until='domcontentloaded',timeout=60000) as nav:
+                    assert target==expected[0][0][0]
+                    with page.expect_response(lambda r:r.request.is_navigation_request() and r.url==origin+target,timeout=60000) as nav:
                         link.click()
-                    assert nav.value and nav.value.status==200
+                    response=nav.value
+                    print('UI09 rank document HTTP status:',response.status,flush=True)
+                    assert response.status==200
+                    page.wait_for_url(origin+target,wait_until='domcontentloaded',timeout=60000)
                     assert urlsplit(page.url).path==target
                     page.locator('#detail h2').wait_for()
+                    assert page.locator('#detail h2').inner_text().strip()==expected[0][0][1].strip()
                     print('UI09 browser rank link PASS',flush=True)
             assert not errors
+            page.close()
+            ctx.unroute_all(behavior='wait')
             ctx.close()
             return state
         for i in range(5):
