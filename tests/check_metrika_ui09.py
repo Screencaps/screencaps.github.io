@@ -84,7 +84,7 @@ def validate_rank(report,start,end):
             raise AssertionError('Network outside published CSV allowlist')
         return real_open(req,*a,**kw)
     checked=[]
-    def verify(root,rows,sheets,episode_pages,transferred):
+    def verify(root,rows,sheets,episode_pages,transferred,poster_for=None):
         before=(root/'index.html').read_bytes()
         protection=audit.snapshot(root)
         sitemap=(root/'sitemap.xml').read_bytes()
@@ -103,14 +103,17 @@ def validate_rank(report,start,end):
                 assert n==counts[ident] and title==works[ident][1]
                 assert (root/'films'/f'{ident}.html').is_file()
         with patch.dict(os.environ,{'SC_METRIKA_READ_TOKEN':'local-verified-report'}),patch.object(p,'get_report',return_value=report),patch.object(p,'period',return_value=(start,end)):
-            original(root,rows,sheets,episode_pages,transferred)
+            original(root,rows,sheets,episode_pages,transferred,poster_for)
         after=(root/'index.html').read_bytes()
-        block=p.render(ranks,start,end).encode()
-        assert block and after.count(block)==1 and after.replace(block,b'',1)==before
+        posters=p.poster_sources(rows,poster_for)
+        block=p.render(ranks,posters).encode()
+        assert block and after.count(block)==1 and after.count(p.STYLE.encode())==1 and after.replace(block,b'',1).replace(p.STYLE.encode(),b'',1)==before
+        assert 'Метрик'.encode() not in block and 'просмотров'.encode() not in block
+        assert block.count(b'loading="lazy"')==sum(len(v) for v in ranks.values())
         assert audit.snapshot(root)==protection
         assert (root/'sitemap.xml').read_bytes()==sitemap
         assert {q.name:q.read_bytes() for q in (root/'assets').glob('catalog-index-*.json')}==assets
-        assert len(block)<=60000
+        assert len(block)+len(p.STYLE.encode())<=60000
         assert b'<script' not in block and b'iframe' not in block
         print('UI09 REAL RANK VERIFIED: eligible works',len(counts),'eligible views',sum(counts.values()),'excluded views',sum(n for _,n in report)-sum(counts.values()),flush=True)
         print('UI09 CATEGORY COUNTS:',json.dumps({c:len(items) for c,items in ranks.items()},ensure_ascii=False),flush=True)
@@ -123,7 +126,7 @@ def validate_rank(report,start,end):
         assert sum(v['views'] for v in summary.values())==sum(counts.values())
         print('UI09 CATEGORY TOTALS:',json.dumps(summary,ensure_ascii=False),flush=True)
         from test_ui09_browser import compare
-        compare(root,before,ranks)
+        compare(root,before,ranks,posters)
         checked.append(True)
     try:
         with patch('urllib.request.urlopen',side_effect=read_only),patch.object(gen,'prepare_posters',return_value={}),patch.object(p,'apply_popularity',side_effect=verify):

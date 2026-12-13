@@ -525,7 +525,7 @@ def build(sheets, template):
     from ui08_speed import apply_speed
     apply_speed(OUT, rows, original_sheets, episode_pages, vk_urls)
     from ui09_popularity import apply_popularity
-    apply_popularity(OUT, rows, original_sheets, episode_pages, transferred)
+    apply_popularity(OUT, rows, original_sheets, episode_pages, transferred, poster_for)
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
