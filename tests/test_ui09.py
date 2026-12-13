@@ -31,11 +31,19 @@ class TestRanking(unittest.TestCase):
         self.assertEqual([(i,n) for i,_,n in r['Все']],[('S1',13),('F1',10),('MS00058',5)])
         self.assertEqual(r['Дорамы'],[])
         self.assertEqual((self.start,self.end),(date(2026,11,13),date(2026,12,12)))
-        s=p.render(r,self.start,self.end)
+        s=p.render(r,{'F1':'https://screencaps.github.io/assets/posters/F1.webp','S1':'javascript:alert(1)'})
         self.assertIn('&lt;Film &amp; test&gt;',s)
         self.assertNotIn('utm_source',s)
         self.assertNotIn('evil.test',s)
         self.assertEqual(s.count('<details>'),6)
+        self.assertIn('src="/assets/posters/F1.webp"',s)
+        self.assertIn('src="/assets/posters/placeholder.svg"',s)
+        self.assertNotIn('javascript:',s)
+        self.assertNotIn('Метрик',s)
+        self.assertNotIn('просмотров',s)
+        self.assertNotIn('13.11.2026',s)
+        self.assertIn('loading="lazy"',s)
+        self.assertIn('href="/films/F1.html"',s)
     def test_limit(self):
         works={f'F{i:02}':('Фильмы',str(i)) for i in range(25)}
         report=[('https://screencaps.github.io/films/'+i+'.html',1) for i in works]
@@ -66,7 +74,7 @@ class TestRanking(unittest.TestCase):
     def test_hide_and_isolation(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)/'public';root.mkdir()
-            path=root/'index.html';original='<nav id="pager" class="pager" aria-label="Страницы каталога"></nav>'
+            path=root/'index.html';original='<head></head><nav id="pager" class="pager" aria-label="Страницы каталога"></nav>'
             path.write_text(original,encoding='utf-8')
             other=root/'protected.txt';other.write_bytes(b'unchanged')
             with patch.dict(os.environ,{'SC_METRIKA_READ_TOKEN':''}),patch.object(p,'get_report',side_effect=AssertionError('Network forbidden')):
@@ -77,8 +85,10 @@ class TestRanking(unittest.TestCase):
             self.assertEqual(path.read_text(encoding='utf-8'),original)
             with patch.dict(os.environ,{'SC_METRIKA_READ_TOKEN':'test-only'}),patch.object(p,'get_report',return_value=[('https://screencaps.github.io/films/F1.html',7)]):
                 p.apply_popularity(root,self.rows,self.sheets,self.epmap,{})
-            self.assertTrue(path.read_text(encoding='utf-8').startswith(original))
-            self.assertIn('7 просмотров',path.read_text(encoding='utf-8'))
+            generated=path.read_text(encoding='utf-8')
+            self.assertTrue(generated.replace(p.STYLE,'').startswith(original))
+            self.assertIn('class="sc-pop-card"',generated)
+            self.assertNotIn('7 просмотров',generated)
             self.assertEqual(other.read_bytes(),b'unchanged')
 
 if __name__=='__main__':unittest.main(verbosity=2)

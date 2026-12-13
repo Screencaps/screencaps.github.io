@@ -38,8 +38,8 @@ def serve(root,before):
         server.server_close()
         thread.join()
 
-def compare(root,before,ranks):
-    expected=[[(f'/films/{i}.html',title,str(n)) for i,title,n in items] for items in ranks.values()]
+def compare(root,before,ranks,posters):
+    expected=[[(f'/films/{i}.html',title,posters[i]) for i,title,n in items] for items in ranks.values()]
     timings={False:[],True:[]}
     with serve(root,before) as origin, sync_playwright() as pw:
         browser=pw.chromium.launch(headless=True)
@@ -74,12 +74,22 @@ def compare(root,before,ranks):
                 if enabled:
                     groups=panel.locator('details')
                     assert groups.count()==6
+                    assert 'Метрик' not in panel.inner_text()
+                    assert 'просмотров' not in panel.inner_text()
+                    assert panel.locator('details[open]').count()==0
                     for i,items in enumerate(expected):
                         group=groups.nth(i)
                         group.locator('summary').click()
                         assert group.get_attribute('open') is not None
-                        got=group.locator('li').evaluate_all("""els=>els.map(li=>[li.querySelector('a').getAttribute('href'),li.querySelector('a').textContent,li.textContent.match(/ — (\\d+) просмотров$/)[1]])""")
-                        assert got==[list(item) for item in items]
+                        got=group.locator('li').evaluate_all("""els=>els.map(li=>[li.querySelector('a').getAttribute('href'),li.querySelector('span').textContent,li.querySelector('img').getAttribute('src')])""")
+                        assert [(a,b) for a,b,_ in got]==[(a,b) for a,b,_ in items]
+                        assert all(src in (expected_src,'/assets/posters/placeholder.svg') for (_,_,src),(_,_,expected_src) in zip(got,items))
+                        assert group.locator('img[loading=lazy][decoding=async]').count()==len(items)
+                        assert 'просмотров' not in group.inner_text()
+                        if items:
+                            im=group.locator('img').first
+                            im.scroll_into_view_if_needed()
+                            page.wait_for_function("img=>img.complete && img.naturalWidth>0",arg=im.element_handle(),timeout=20000)
                         group.locator('summary').click()
                     # Check expanded panels on narrow screens, not just collapsed layout.
                     for width in (320,390,768,1440):

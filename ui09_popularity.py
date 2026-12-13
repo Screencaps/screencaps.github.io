@@ -133,23 +133,43 @@ def rank(report,works,eps):
     ordered=sorted(counts,key=lambda i:(-counts[i],i))
     return {c:[(i,works[i][1],counts[i]) for i in ordered if c=='Все' or works[i][0]==c][:20] for c in ('Все',*CATEGORIES)}
 
-def render(ranks,start,end):
+PLACEHOLDER='/assets/posters/placeholder.svg'
+STYLE='<style id="sc-popularity-style">#sc-popularity .sc-pop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px;list-style:none;padding:0;margin:8px 0 16px}#sc-popularity .sc-pop-grid li{min-width:0;margin:0;padding:0;align-self:start}#sc-popularity .sc-pop-card{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:112px;margin:0 auto;text-align:center;color:inherit;text-decoration:none;overflow-wrap:anywhere;font-size:.85rem;line-height:1.25}#sc-popularity .sc-pop-card:hover span{text-decoration:underline}#sc-popularity .sc-pop-card:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:6px}#sc-popularity .sc-pop-card img{display:block;width:104px;max-width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:6px;background:#171c26}#sc-popularity .sc-pop-card span{max-width:100%}@media(max-width:360px){#sc-popularity .sc-pop-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}}</style>'
+
+def poster_source(value):
+    # Reuse the catalog's own poster URLs, never analytics URLs.
+    try:
+        if not isinstance(value,str):return PLACEHOLDER
+        u=urlsplit(value)
+        if u.scheme in ('http','https') and u.hostname and not u.username and not u.password:
+            if u.hostname==HOST and re.fullmatch(r'/assets/posters/[A-Za-z0-9_.-]+',u.path) and not u.query and not u.fragment:return u.path
+            if u.hostname!=HOST and u.scheme=='https':return value
+        if not u.scheme and not u.netloc and re.fullmatch(r'/assets/posters/[A-Za-z0-9_.-]+',u.path) and not u.query and not u.fragment:return u.path
+    except (ValueError,TypeError):
+        pass
+    return PLACEHOLDER
+
+def poster_sources(rows,poster_for=None):
+    return {r['ID']:poster_source(poster_for(r) if poster_for else r.get('Постер','')) for _,r in rows}
+
+def render(ranks,posters=None):
     if not ranks['Все']:return ''
+    posters=posters or {}
     esc=lambda x:html.escape(str(x),quote=True)
     s='<section class="panel" id="sc-popularity" aria-labelledby="sc-popularity-title"><h2 id="sc-popularity-title">Популярные произведения</h2>'
-    s+=f'<p>Просмотры карточек и серий по Яндекс.Метрике за {start:%d.%m.%Y} – {end:%d.%m.%Y}. Учитываются зарегистрированные просмотры (в том числе возможный роботный трафик), а не уникальные зрители.</p>'
     for c,items in ranks.items():
         s+=f'<details><summary>{esc("Общий ТОП-20" if c=="Все" else c+" — ТОП-20")}</summary>'
         if items:
-            s+='<ol>'
-            for ident,title,n in items:
-                s+=f'<li><a href="/films/{esc(ident)}.html">{esc(title)}</a> — {str(n)} просмотров</li>'
-            s+='</ol>'
-        else:s+='<p>Нет зарегистрированных просмотров за этот период.</p>'
+            s+='<ul class="sc-pop-grid">'
+            for ident,title,_ in items:
+                src=esc(poster_source(posters.get(ident,PLACEHOLDER)))
+                s+=f'<li><a class="sc-pop-card" href="/films/{esc(ident)}.html"><img src="{src}" alt="" width="104" height="156" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=&#39;/assets/posters/placeholder.svg&#39;"><span>{esc(title)}</span></a></li>'
+            s+='</ul>'
+        else:s+='<p>Пока нет популярных произведений.</p>'
         s+='</details>'
     return s+'</section>'
 
-def apply_popularity(root,rows,sheets,episode_pages,transferred):
+def apply_popularity(root,rows,sheets,episode_pages,transferred,poster_for=None):
     if root.resolve().name!='public':raise ValueError('Expected generated public folder')
     token=os.environ.get('SC_METRIKA_READ_TOKEN','').strip()
     if not token:
@@ -159,7 +179,7 @@ def apply_popularity(root,rows,sheets,episode_pages,transferred):
         start,end=period()
         works,eps=mappings(rows,sheets,episode_pages,transferred)
         ranks=rank(get_report(token,start,end),works,eps)
-        block=render(ranks,start,end)
+        block=render(ranks,poster_sources(rows,poster_for))
         if not block:
             print('UI09: no eligible views; ranking hidden',flush=True)
             return
@@ -167,7 +187,8 @@ def apply_popularity(root,rows,sheets,episode_pages,transferred):
         s=path.read_text(encoding='utf-8')
         anchor='<nav id="pager" class="pager" aria-label="Страницы каталога"></nav>'
         if s.count(anchor)!=1 or 'id="sc-popularity"' in s:raise ValueError('Unexpected catalog anchor')
-        path.write_text(s.replace(anchor,anchor+block,1),encoding='utf-8')
+        if s.count('</head>')!=1 or 'id="sc-popularity-style"' in s:raise ValueError('Unexpected head anchor')
+        path.write_text(s.replace('</head>',STYLE+'</head>',1).replace(anchor,anchor+block,1),encoding='utf-8')
         print('UI09: ranking generated from complete 30-day report',flush=True)
     except Exception as e:
         # Failure must not break the catalog build or expose credentials/URLs.
