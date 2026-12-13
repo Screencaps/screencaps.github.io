@@ -1,0 +1,1207 @@
+[
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S20E09",
+    "title": "Nasty Christmas"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S19E22",
+    "title": "Into the Jingleverse"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S18E22",
+    "title": "The Grounch"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S16E24",
+    "title": "Yule. Tide. Repeat."
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S14E01",
+    "title": "Santa, Schmanta"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S13E07",
+    "title": "Ninety North, Zero West"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S11E06",
+    "title": "Dreaming of a White Porsche Christmas"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S09E08",
+    "title": "Minstrel Krampus"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S07E07",
+    "title": "Season's Beatings"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S06E08",
+    "title": "For Whom the Sleigh Bell Tolls"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S05E09",
+    "title": "Rapture's Delight"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S03E08",
+    "title": "The Most Adequate Christmas Ever"
+  },
+  {
+    "parent": "MS00001",
+    "episode": "MS00001-S02E09",
+    "title": "The Best Christmas Story Never Told"
+  },
+  {
+    "parent": "MS00013",
+    "episode": "MS00013-S01E01",
+    "title": "Holiday Knights"
+  },
+  {
+    "parent": "MS00006",
+    "episode": "MS00006-S20E10",
+    "title": "Christmas Crime"
+  },
+  {
+    "parent": "MS00006",
+    "episode": "MS00006-S19E09",
+    "title": "The First No L"
+  },
+  {
+    "parent": "MS00006",
+    "episode": "MS00006-S18E09",
+    "title": "Christmas is Coming"
+  },
+  {
+    "parent": "MS00006",
+    "episode": "MS00006-S16E09",
+    "title": "Don't Be a Dickens at Christmas"
+  },
+  {
+    "parent": "MS00006",
+    "episode": "MS00006-S15E09",
+    "title": "How the Griffin Stole Christmas"
+  },
+  {
+    "parent": "MS00006",
+    "episode": "MS00006-S12E08",
+    "title": "Christmas Guy"
+  },
+  {
+    "parent": "MS00006",
+    "episode": "MS00006-S09E07",
+    "title": "Road to the North Pole"
+  },
+  {
+    "parent": "MS00006",
+    "episode": "MS00006-S03E16",
+    "title": "A Very Special Family Guy Freakin' Christmas"
+  },
+  {
+    "parent": "MS00007",
+    "episode": "MS00007-S18E01",
+    "title": "Merry Christmas Mr. Plankton"
+  },
+  {
+    "parent": "MS00007",
+    "episode": "MS00007-S14E23",
+    "title": "Sandy's Country Christmas"
+  },
+  {
+    "parent": "MS00007",
+    "episode": "MS00007-S13E09",
+    "title": "SpongeBob's Road to Christmas"
+  },
+  {
+    "parent": "MS00007",
+    "episode": "MS00007-S08E42",
+    "title": "It's a SpongeBob Christmas!"
+  },
+  {
+    "parent": "MS00007",
+    "episode": "MS00007-S02E15",
+    "title": "Christmas Who?"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S16E09",
+    "title": "It's a Stunterful Life"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S15E09",
+    "title": "Dog Christmas Day After Afternoon"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S14E10",
+    "title": "The Nightmare 2 Days Before Christmas"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S13E10",
+    "title": "The Plight Before Christmas"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S12E10",
+    "title": "Gene's Christmas Break"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S10E10",
+    "title": "Have Yourself a Maily Linda Christmas"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S09E10",
+    "title": "Better Off Sled"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S07E07",
+    "title": "The Last Gingerbread House on the Left"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S06E05",
+    "title": "Nice-Capades"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S05E06",
+    "title": "Father of the Bob"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S04E08",
+    "title": "Christmas in the Car"
+  },
+  {
+    "parent": "MS00009",
+    "episode": "MS00009-S03E09",
+    "title": "God Rest Ye Merry Gentle-Mannequins"
+  },
+  {
+    "parent": "MS00020",
+    "episode": "MS00020-S02E06",
+    "title": "All Through the House"
+  },
+  {
+    "parent": "MS00021",
+    "episode": "MS00021-S04E12",
+    "title": "Have Yourself a Morlock Little X-Mas"
+  },
+  {
+    "parent": "MS00028",
+    "episode": "MS00028-S03E12",
+    "title": "The Christmas Aliens"
+  },
+  {
+    "parent": "MS00029",
+    "episode": "MS00029-S04E32",
+    "title": "Christmas Movies"
+  },
+  {
+    "parent": "MS00029",
+    "episode": "MS00029-S03E39",
+    "title": "The Perfect Tree"
+  },
+  {
+    "parent": "MS00029",
+    "episode": "MS00029-S02E23",
+    "title": "Christmas Parties"
+  },
+  {
+    "parent": "MS00035",
+    "episode": "MS00035-S06E10",
+    "title": "Ricktional Mortpoon's Rickmas Mortcation"
+  },
+  {
+    "parent": "MS00035",
+    "episode": "MS00035-S04E05",
+    "title": "Rattlestar Ricklactica"
+  },
+  {
+    "parent": "MS00035",
+    "episode": "MS00035-S01E03",
+    "title": "Anatomy Park"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S32E10",
+    "title": "A Springfield Summer Christmas for Christmas"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S31E10",
+    "title": "Bobby, It's Cold Outside"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S30E10",
+    "title": "Tis the 30th Season"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S28E10",
+    "title": "The Nightmare After Krustmas"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S26E09",
+    "title": "I Won't Be Home for Christmas"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S25E08",
+    "title": "White Christmas Blues"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S22E08",
+    "title": "The Fight Before Christmas"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S18E09",
+    "title": "Kill Gil (Parts I & II)"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S17E09",
+    "title": "Simpsons Christmas Stories"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S15E07",
+    "title": "Tis the Fifteenth Season"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S13E06",
+    "title": "She of Little Faith"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S09E10",
+    "title": "Miracle on Evergreen Terrace"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S07E11",
+    "title": "Marge Be Not Proud"
+  },
+  {
+    "parent": "MS00039",
+    "episode": "MS00039-S01E01",
+    "title": "Simpsons Roasting on an Open Fire"
+  },
+  {
+    "parent": "MS00061",
+    "episode": "MS00061-S01E26",
+    "title": "Jingle Bell Rock"
+  },
+  {
+    "parent": "MS00041",
+    "episode": "MS00041-S01E09",
+    "title": "The War on Grafelnik"
+  },
+  {
+    "parent": "MS00043",
+    "episode": "MS00043-S05E15",
+    "title": "Christmas Flintstone"
+  },
+  {
+    "parent": "MS00062",
+    "episode": "MS00062-S11E06",
+    "title": "I Know What You Did Next Xmas"
+  },
+  {
+    "parent": "MS00062",
+    "episode": "MS00062-S06E13",
+    "title": "The Futurama Holiday Spectacular"
+  },
+  {
+    "parent": "MS00062",
+    "episode": "MS00062-S04E02",
+    "title": "A Tale of Two Santas"
+  },
+  {
+    "parent": "MS00062",
+    "episode": "MS00062-S02E08",
+    "title": "Xmas Story"
+  },
+  {
+    "parent": "MS00063",
+    "episode": "MS00063-S02E10",
+    "title": "Dye Hard"
+  },
+  {
+    "parent": "MS00060",
+    "episode": "MS00060-S02E03",
+    "title": "What If... Happy Hogan Saved Christmas?"
+  },
+  {
+    "parent": "MS00044",
+    "episode": "MS00044-S02E10",
+    "title": "A Christmas Carol"
+  },
+  {
+    "parent": "MS00045",
+    "episode": "MS00045-S01E11",
+    "title": "Arnold's Christmas"
+  },
+  {
+    "parent": "MS00046",
+    "episode": "MS00046-S23E10",
+    "title": "Christmas Snow"
+  },
+  {
+    "parent": "MS00046",
+    "episode": "MS00046-S08E14",
+    "title": "Woodland Critter Christmas"
+  },
+  {
+    "parent": "MS00046",
+    "episode": "MS00046-S07E15",
+    "title": "It's Christmas in Canada"
+  },
+  {
+    "parent": "MS00046",
+    "episode": "MS00046-S06E17",
+    "title": "Red Sleigh Down"
+  },
+  {
+    "parent": "MS00046",
+    "episode": "MS00046-S04E17",
+    "title": "A Very Crappy Christmas"
+  },
+  {
+    "parent": "MS00046",
+    "episode": "MS00046-S03E15",
+    "title": "Mr. Hankey's Christmas Classics"
+  },
+  {
+    "parent": "MS00046",
+    "episode": "MS00046-S02E16",
+    "title": "Merry Christmas Charlie Manson!"
+  },
+  {
+    "parent": "MS00046",
+    "episode": "MS00046-S01E09",
+    "title": "Mr. Hankey, the Christmas Poo"
+  },
+  {
+    "parent": "S00372",
+    "episode": "S00372-S05E10",
+    "title": "Wrapped in Red"
+  },
+  {
+    "parent": "S00372",
+    "episode": "S00372-S03E10",
+    "title": "Christmas Spirit"
+  },
+  {
+    "parent": "S00372",
+    "episode": "S00372-S02E10",
+    "title": "Merry Ex-Mas"
+  },
+  {
+    "parent": "S00020",
+    "episode": "S00020-S02E13",
+    "title": "ALF's Special Christmas: Part 2"
+  },
+  {
+    "parent": "S00020",
+    "episode": "S00020-S02E12",
+    "title": "ALF's Special Christmas: Part 1"
+  },
+  {
+    "parent": "S00020",
+    "episode": "S00020-S01E12",
+    "title": "Oh, Tannerbaum"
+  },
+  {
+    "parent": "S00022",
+    "episode": "S00022-S11E09",
+    "title": "The Last Christmas"
+  },
+  {
+    "parent": "S00022",
+    "episode": "S00022-S10E10",
+    "title": "Stuck in a Moment"
+  },
+  {
+    "parent": "S00022",
+    "episode": "S00022-S08E10",
+    "title": "Ringmaster Keifth"
+  },
+  {
+    "parent": "S00022",
+    "episode": "S00022-S07E09",
+    "title": "White Christmas"
+  },
+  {
+    "parent": "S00022",
+    "episode": "S00022-S05E10",
+    "title": "The Old Man & the Tree"
+  },
+  {
+    "parent": "S00022",
+    "episode": "S00022-S04E11",
+    "title": "New Year's Eve"
+  },
+  {
+    "parent": "S00022",
+    "episode": "S00022-S03E10",
+    "title": "Express Christmas"
+  },
+  {
+    "parent": "S00022",
+    "episode": "S00022-S01E10",
+    "title": "Undeck the Halls"
+  },
+  {
+    "parent": "S00200",
+    "episode": "S00200-S06E10",
+    "title": "Holidaze"
+  },
+  {
+    "parent": "S00036",
+    "episode": "S00036-S03E10",
+    "title": "Amends"
+  },
+  {
+    "parent": "S00037",
+    "episode": "S00037-S10E12",
+    "title": "Nine Yolks Whipped Lightly"
+  },
+  {
+    "parent": "S00037",
+    "episode": "S00037-S08E14",
+    "title": "Santa Knows"
+  },
+  {
+    "parent": "S00037",
+    "episode": "S00037-S07E13",
+    "title": "Gift Wrapped"
+  },
+  {
+    "parent": "S00037",
+    "episode": "S00037-S06E16",
+    "title": "Turn Back the Clock"
+  },
+  {
+    "parent": "S00037",
+    "episode": "S00037-S06E15",
+    "title": "Angels We Have Heard on High"
+  },
+  {
+    "parent": "S00037",
+    "episode": "S00037-S05E15",
+    "title": "Christmas Comes This Time Each Year"
+  },
+  {
+    "parent": "S00037",
+    "episode": "S00037-S04E15",
+    "title": "Somewhere in the World It's Christmas"
+  },
+  {
+    "parent": "S00037",
+    "episode": "S00037-S03E16",
+    "title": "It's a Totally Happening Life"
+  },
+  {
+    "parent": "S00037",
+    "episode": "S00037-S02E18",
+    "title": "A Walsh Family Christmas"
+  },
+  {
+    "parent": "S00040",
+    "episode": "S00040-S01E01",
+    "title": "100%"
+  },
+  {
+    "parent": "S00050",
+    "episode": "S00050-S04E03",
+    "title": "And the Christmas Thief"
+  },
+  {
+    "parent": "S00050",
+    "episode": "S00050-S01E04",
+    "title": "The Librarians and Santa's Midnight Run"
+  },
+  {
+    "parent": "S00053",
+    "episode": "S00053-S03E10",
+    "title": "A Very GLOW Christmas"
+  },
+  {
+    "parent": "S00065",
+    "episode": "S00065-S04E10",
+    "title": "Captain Latvia"
+  },
+  {
+    "parent": "S00065",
+    "episode": "S00065-S03E10",
+    "title": "Yippie Kayak"
+  },
+  {
+    "parent": "S00065",
+    "episode": "S00065-S02E10",
+    "title": "The Pontiac Bandit Returns"
+  },
+  {
+    "parent": "S00065",
+    "episode": "S00065-S01E11",
+    "title": "Christmas"
+  },
+  {
+    "parent": "S00068",
+    "episode": "S00068-S01E07",
+    "title": "First Footing"
+  },
+  {
+    "parent": "S00068",
+    "episode": "S00068-S01E06",
+    "title": "It's Christmas"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S09E11",
+    "title": "New Year's Revelations"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S09E10",
+    "title": "The Christmas Miracle"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S08E09",
+    "title": "A Very Marry Christmas"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S07E10",
+    "title": "No Silent Night"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S06E09",
+    "title": "The Christmas Wall"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S05E09",
+    "title": "The Christmas Tree"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S04E09",
+    "title": "Christmas Help"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S03E12",
+    "title": "Year of the Hecks"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S03E11",
+    "title": "A Christmas Gift"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S02E10",
+    "title": "A Simple Christmas"
+  },
+  {
+    "parent": "S00069",
+    "episode": "S00069-S01E10",
+    "title": "Christmas"
+  },
+  {
+    "parent": "S00071",
+    "episode": "S00071-S03E12",
+    "title": "How the Grinch Spent Xmas"
+  },
+  {
+    "parent": "S00074",
+    "episode": "S00074-S03E06",
+    "title": "If We Make It Through December"
+  },
+  {
+    "parent": "S00776",
+    "episode": "S00776-S02E10",
+    "title": "One Angry Veronica"
+  },
+  {
+    "parent": "S00776",
+    "episode": "S00776-S01E10",
+    "title": "An Echolls' Family Christmas"
+  },
+  {
+    "parent": "S00777",
+    "episode": "S00777-S04E04",
+    "title": "Yol"
+  },
+  {
+    "parent": "S00085",
+    "episode": "S00085-S02E12",
+    "title": "A Christmas Tori"
+  },
+  {
+    "parent": "S00088",
+    "episode": "S00088-S02E12",
+    "title": "The Miracle of Christmas Part II"
+  },
+  {
+    "parent": "S00088",
+    "episode": "S00088-S02E11",
+    "title": "The Miracle of Christmas Part I"
+  },
+  {
+    "parent": "S00794",
+    "episode": "S00794-S03E14",
+    "title": "The Ho, Ho, Ho Job"
+  },
+  {
+    "parent": "S00099",
+    "episode": "S00099-S04E09",
+    "title": "The Chance Who Stole Christmas"
+  },
+  {
+    "parent": "S00099",
+    "episode": "S00099-S03E10",
+    "title": "The Last Christmas"
+  },
+  {
+    "parent": "S00099",
+    "episode": "S00099-S01E11",
+    "title": "Toy Story"
+  },
+  {
+    "parent": "S00108",
+    "episode": "S00108-S04E10",
+    "title": "Everybody Hates New Year's Eve"
+  },
+  {
+    "parent": "S00108",
+    "episode": "S00108-S03E10",
+    "title": "Everybody Hates Kwanzaa"
+  },
+  {
+    "parent": "S00108",
+    "episode": "S00108-S02E10",
+    "title": "Everybody Hates Kris"
+  },
+  {
+    "parent": "S00108",
+    "episode": "S00108-S01E11",
+    "title": "Everybody Hates Christmas"
+  },
+  {
+    "parent": "S00110",
+    "episode": "S00110-S01E07",
+    "title": "Winter Has Come"
+  },
+  {
+    "parent": "S00113",
+    "episode": "S00113-S06E13",
+    "title": "A Very Sunny Christmas"
+  },
+  {
+    "parent": "S00123",
+    "episode": "S00123-S03E10",
+    "title": "Holiday Spirit"
+  },
+  {
+    "parent": "S00805",
+    "episode": "S00805-S10E10",
+    "title": "Worst Grinch Ever"
+  },
+  {
+    "parent": "S00805",
+    "episode": "S00805-S06E10",
+    "title": "Yippee Ki Yay Melon Farmer"
+  },
+  {
+    "parent": "S00805",
+    "episode": "S00805-S03E10",
+    "title": "A Christmas Story"
+  },
+  {
+    "parent": "S00130",
+    "episode": "S00130-S04E07",
+    "title": "The Grimm Who Stole Christmas"
+  },
+  {
+    "parent": "S00130",
+    "episode": "S00130-S03E08",
+    "title": "Twelve Days of Krampus"
+  },
+  {
+    "parent": "S00135",
+    "episode": "S00135-S12E08",
+    "title": "Family, Bublé, Deep-fried Turkey"
+  },
+  {
+    "parent": "S00135",
+    "episode": "S00135-S11E10",
+    "title": "On Vodka, on Soda, on Blender, on Mixer!"
+  },
+  {
+    "parent": "S00135",
+    "episode": "S00135-S10E11",
+    "title": "Give Santa a Tail-Hole"
+  },
+  {
+    "parent": "S00135",
+    "episode": "S00135-S03E11",
+    "title": "Santa's Village of the Damned"
+  },
+  {
+    "parent": "S00136",
+    "episode": "S00136-S01E10",
+    "title": "And the Very Christmas Thanksgiving"
+  },
+  {
+    "parent": "S00139",
+    "episode": "S00139-S07E10",
+    "title": "Merry Fisticuffs"
+  },
+  {
+    "parent": "S00139",
+    "episode": "S00139-S01E10",
+    "title": "Forgiveness and Stuff"
+  },
+  {
+    "parent": "S00813",
+    "episode": "S00813-S02E08",
+    "title": "Chapter Thirty"
+  },
+  {
+    "parent": "S00157",
+    "episode": "S00157-S02E06",
+    "title": "A Very Merry Ginny & Georgia Christmas Special"
+  },
+  {
+    "parent": "S00158",
+    "episode": "S00158-S02E13",
+    "title": "Joey and the Christmas Party"
+  },
+  {
+    "parent": "S00158",
+    "episode": "S00158-S01E12",
+    "title": "Joey and the Plot Twist"
+  },
+  {
+    "parent": "S00162",
+    "episode": "S00162-S01E08",
+    "title": "There's a certain Slant of light"
+  },
+  {
+    "parent": "S00163",
+    "episode": "S00163-S08E07",
+    "title": "The Next Time I Hurt Somebody, It Could Be You"
+  },
+  {
+    "parent": "S00163",
+    "episode": "S00163-S06E10",
+    "title": "Christmas Through Your Eyes"
+  },
+  {
+    "parent": "S00166",
+    "episode": "S00166-S05E11",
+    "title": "Joy to the World"
+  },
+  {
+    "parent": "S00166",
+    "episode": "S00166-S03E10",
+    "title": "Merry Little Christmas"
+  },
+  {
+    "parent": "S00171",
+    "episode": "S00171-S02E09",
+    "title": "Goose"
+  },
+  {
+    "parent": "S00839",
+    "episode": "S00839-S03E08",
+    "title": "Nyttårsoverraskelsen"
+  },
+  {
+    "parent": "S00839",
+    "episode": "S00839-S03E07",
+    "title": "Merry lonely jul"
+  },
+  {
+    "parent": "S00839",
+    "episode": "S00839-S03E05",
+    "title": "Ny eller gammel kjærlighet?"
+  },
+  {
+    "parent": "S00839",
+    "episode": "S00839-S03E01",
+    "title": "Restart"
+  },
+  {
+    "parent": "S00839",
+    "episode": "S00839-S02E06",
+    "title": "Julekaos"
+  },
+  {
+    "parent": "S00839",
+    "episode": "S00839-S02E05",
+    "title": "Den perfekte date"
+  },
+  {
+    "parent": "S00839",
+    "episode": "S00839-S01E06",
+    "title": "Den store julefinalen"
+  },
+  {
+    "parent": "S00839",
+    "episode": "S00839-S01E04",
+    "title": "Julebordflørt"
+  },
+  {
+    "parent": "S00839",
+    "episode": "S00839-S01E01",
+    "title": "Den store juleløgnen"
+  },
+  {
+    "parent": "S00176",
+    "episode": "S00176-S09E10",
+    "title": "The One With Christmas In Tulsa"
+  },
+  {
+    "parent": "S00176",
+    "episode": "S00176-S06E10",
+    "title": "The One With the Routine"
+  },
+  {
+    "parent": "S00176",
+    "episode": "S00176-S05E11",
+    "title": "The One With All the Resolutions"
+  },
+  {
+    "parent": "S00176",
+    "episode": "S00176-S03E10",
+    "title": "The One Where Rachel Quits"
+  },
+  {
+    "parent": "S00185",
+    "episode": "S00185-S01E08",
+    "title": "New Year's Eve"
+  },
+  {
+    "parent": "S00185",
+    "episode": "S00185-S01E07",
+    "title": "Christmas"
+  },
+  {
+    "parent": "S00185",
+    "episode": "S00185-S01E06",
+    "title": "Christmas Eve"
+  },
+  {
+    "parent": "S00185",
+    "episode": "S00185-S01E03",
+    "title": "Hannukah"
+  },
+  {
+    "parent": "S00185",
+    "episode": "S00185-S01E02",
+    "title": "Lily"
+  },
+  {
+    "parent": "S00185",
+    "episode": "S00185-S01E01",
+    "title": "Dash"
+  },
+  {
+    "parent": "S00194",
+    "episode": "S00194-S02E07",
+    "title": "It's the End of the World"
+  },
+  {
+    "parent": "S00863",
+    "episode": "S00863-S24E09",
+    "title": "And a Trauma in a Pear Tree"
+  },
+  {
+    "parent": "S00863",
+    "episode": "S00863-S23E10",
+    "title": "Silent Night, Hateful Night"
+  },
+  {
+    "parent": "S00863",
+    "episode": "S00863-S22E04",
+    "title": "Sightless in a Savage Land"
+  },
+  {
+    "parent": "S00864",
+    "episode": "S00864-S02E06",
+    "title": "Afternoon Delight"
+  },
+  {
+    "parent": "S00208",
+    "episode": "S00208-S01E09",
+    "title": "Jingle Hell"
+  },
+  {
+    "parent": "S00217",
+    "episode": "S00217-S02E10",
+    "title": "Blue Christmas"
+  },
+  {
+    "parent": "S00217",
+    "episode": "S00217-S01E10",
+    "title": "Hairdos & Holidays"
+  },
+  {
+    "parent": "S00237",
+    "episode": "S00237-S03E22",
+    "title": "Yuletide Fortune Tellers"
+  },
+  {
+    "parent": "S00240",
+    "episode": "S00240-S01E11",
+    "title": "Best Christmas Ever"
+  },
+  {
+    "parent": "S00242",
+    "episode": "S00242-S07E13",
+    "title": "Tailgate"
+  },
+  {
+    "parent": "S00242",
+    "episode": "S00242-S07E12",
+    "title": "Symphony of Illumination"
+  },
+  {
+    "parent": "S00242",
+    "episode": "S00242-S06E12",
+    "title": "False Positive"
+  },
+  {
+    "parent": "S00242",
+    "episode": "S00242-S02E11",
+    "title": "How Lily Stole Christmas"
+  },
+  {
+    "parent": "S00242",
+    "episode": "S00242-S01E11",
+    "title": "The Limo"
+  },
+  {
+    "parent": "S00248",
+    "episode": "S00248-S07E10",
+    "title": "Bad Santa"
+  },
+  {
+    "parent": "S00248",
+    "episode": "S00248-S05E09",
+    "title": "Secret Santa"
+  },
+  {
+    "parent": "S00251",
+    "episode": "S00251-S01E12",
+    "title": "I'll Be Home for Christmas... Maybe"
+  },
+  {
+    "parent": "S00255",
+    "episode": "S00255-S02E08",
+    "title": "It's the Most Wonderful Time of the Year"
+  },
+  {
+    "parent": "S00256",
+    "episode": "S00256-S01E11",
+    "title": "My Own Personal Jesus"
+  },
+  {
+    "parent": "S00906",
+    "episode": "S00906-S05E10",
+    "title": "The Goop on the Girl"
+  },
+  {
+    "parent": "S00906",
+    "episode": "S00906-S03E09",
+    "title": "The Santa in the Slush"
+  },
+  {
+    "parent": "S00906",
+    "episode": "S00906-S01E09",
+    "title": "The Man in the Fallout Shelter"
+  },
+  {
+    "parent": "S00269",
+    "episode": "S00269-S06E07",
+    "title": "Cold in Cleveland: The Christmas Episode"
+  },
+  {
+    "parent": "S00290",
+    "episode": "S00290-S02E13",
+    "title": "Murder Under the Mistletoe"
+  },
+  {
+    "parent": "S00914",
+    "episode": "S00914-S02E12",
+    "title": "Kegel the Elf"
+  },
+  {
+    "parent": "S00333",
+    "episode": "S00333-S05E03",
+    "title": "Tis the Season to Be Molly"
+  },
+  {
+    "parent": "S00333",
+    "episode": "S00333-S03E10",
+    "title": "Karaoke Christmas"
+  },
+  {
+    "parent": "S00333",
+    "episode": "S00333-S02E11",
+    "title": "Christmas Break"
+  },
+  {
+    "parent": "S00333",
+    "episode": "S00333-S01E12",
+    "title": "First Christmas"
+  },
+  {
+    "parent": "S00335",
+    "episode": "S00335-S06E06",
+    "title": "Hal's Christmas Gift"
+  },
+  {
+    "parent": "S00335",
+    "episode": "S00335-S05E07",
+    "title": "Christmas Trees"
+  },
+  {
+    "parent": "S00335",
+    "episode": "S00335-S03E07",
+    "title": "Christmas"
+  },
+  {
+    "parent": "S00344",
+    "episode": "S00344-S01E19",
+    "title": "Y2K"
+  },
+  {
+    "parent": "S00344",
+    "episode": "S00344-S01E10",
+    "title": "White Lie Christmas"
+  },
+  {
+    "parent": "S00349",
+    "episode": "S00349-S01E10",
+    "title": "Christmas Wishlist"
+  },
+  {
+    "parent": "S00358",
+    "episode": "S00358-S01E07",
+    "title": "Merry Christmas Mr Bean"
+  },
+  {
+    "parent": "S00418",
+    "episode": "S00418-S05E11",
+    "title": "It's Beginning to Stink a Lot Like Christmas"
+  },
+  {
+    "parent": "S00324",
+    "episode": "S00324-S01E10",
+    "title": "Merry Christmas, Etc."
+  },
+  {
+    "parent": "S00502",
+    "episode": "S00502-S01E06",
+    "title": "A Brady-American Christmas"
+  },
+  {
+    "parent": "S00524",
+    "episode": "S00524-S03E15",
+    "title": "Lunar New Year"
+  },
+  {
+    "parent": "S00524",
+    "episode": "S00524-S02E10",
+    "title": "A Very Coterie Christmas"
+  },
+  {
+    "parent": "S00526",
+    "episode": "S00526-S02E11",
+    "title": "Christmas Party Sex Trap"
+  },
+  {
+    "parent": "S00526",
+    "episode": "S00526-S01E09",
+    "title": "Josh and Mindy's Christmas Party"
+  },
+  {
+    "parent": "S00926",
+    "episode": "S00926-S03E08",
+    "title": "A Very Supernatural Christmas"
+  },
+  {
+    "parent": "S00582",
+    "episode": "S00582-S04E12",
+    "title": "A Christmas Car-Roll"
+  },
+  {
+    "parent": "S00620",
+    "episode": "S00620-S03E06",
+    "title": "Christmas Special"
+  },
+  {
+    "parent": "S00625",
+    "episode": "S00625-S01E09",
+    "title": "Merry Super Fun Christmas"
+  },
+  {
+    "parent": "S00766",
+    "episode": "S00766-S01E10",
+    "title": "Last Christmas"
+  },
+  {
+    "parent": "S00786",
+    "episode": "S00786-S03E09",
+    "title": "Christmas Joy"
+  },
+  {
+    "parent": "S00947",
+    "episode": "S00947-S07E11",
+    "title": "Classy Christmas (1)"
+  },
+  {
+    "parent": "S00947",
+    "episode": "S00947-S05E11",
+    "title": "Moroccan Christmas"
+  },
+  {
+    "parent": "S00947",
+    "episode": "S00947-S02E10",
+    "title": "Christmas Party"
+  },
+  {
+    "parent": "MS00065",
+    "episode": "MS00065-S03E18",
+    "title": "How Santa Stole Christmas!"
+  }
+]

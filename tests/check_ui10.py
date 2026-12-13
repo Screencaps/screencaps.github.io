@@ -21,6 +21,10 @@ def main():
         assets={p.name:p.read_bytes() for p in (root/'assets').glob('*.json')}
         collection=(root/'hunger-games.html').read_bytes()
         christmas=(root/'christmas.html').read_bytes()
+        import json
+        records=json.loads((root/'christmas-data.json').read_text(encoding='utf-8'))
+        assert len(records)>0 and len({r['href'] for r in records})==len(records)
+        assert all((root/r['href'].split('#')[0].lstrip('/')).is_file() for r in records)
         expected=home.choose(root,rows,sheets,episode_pages,updates)
         original(root,rows,sheets,episode_pages,updates,poster_for)
         after=path.read_bytes()
@@ -89,6 +93,20 @@ def main():
                         page.locator('#detail h2').wait_for()
                         assert page.locator('link[href="/assets/sc-winter.css"]').count()==1
                         print('UI10 winter, mobile, exact update cards, rank, search and card navigation PASS',flush=True)
+                        page.goto(origin+'/christmas.html',wait_until='domcontentloaded')
+                        page.wait_for_function("document.querySelector('#total').textContent!=='—' && document.querySelectorAll('#items .item').length>0",timeout=30000)
+                        assert int(page.locator('#total').inner_text())==len(records)
+                        assert page.locator('#items .item').count()==len(records)
+                        for width in (320,390,768,1440):
+                            page.set_viewport_size({'width':width,'height':900})
+                            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+                        page.locator('#search').fill(records[0]['title'])
+                        assert page.locator('#items .item').count()>0
+                        page.locator('#search').fill('')
+                        assert page.locator('#items .item').count()==len(records)
+                        page.locator('#snow-toggle').click()
+                        assert page.locator('#hero').evaluate("el=>el.classList.contains('snow-off')") or page.locator('#snow-toggle').get_attribute('aria-pressed')=='false'
+                        print('CHRISTMAS BROWSER PASS: records, filters, snow toggle and mobile',len(records),flush=True)
                     assert not errors
                     page.close()
                     ctx.unroute_all(behavior='wait')
