@@ -1,0 +1,56 @@
+name: UI19 quality regression (no deploy)
+on:
+  push:
+    branches:
+      - ui19-quality-review
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow playwright qrcode
+      - run: node --check ui18_qr.js && node --check ui18_share.js && node --check ui17_library.js
+      - run: python -m py_compile generate_catalog.py ui19_accessibility.py ui19_audit.py tests/test_ui19.py tests/check_ui19.py
+      - run: |
+          for n in 09 10 11 12 13 14 15 16 17 18 19; do
+            python "tests/test_ui${n}.py" || exit 1
+          done
+  full:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow playwright qrcode
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/check_winter_header.py
+      - name: Full read-only catalog and browser regression
+        env:
+          SC_METRIKA_READ_TOKEN: ${{ secrets.SC_METRIKA_READ_TOKEN }}
+        run: python tests/check_ui19.py
+      - name: Retain audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui19-review-report
+          path: quality-reports/ui19-audit.json
+          if-no-files-found: warn
+          retention-days: 30
+      - run: git diff --exit-code
