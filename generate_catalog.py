@@ -555,6 +555,8 @@ def build(sheets, template):
     apply_search(OUT, rows, (ROOT/'ui20_search.js').read_text(encoding='utf-8'))
     from ui21_calendar import apply_calendar
     apply_calendar(OUT, (ROOT/'ui21_calendar.js').read_text(encoding='utf-8'))
+    from ui22_subscriptions import apply_subscriptions
+    apply_subscriptions(OUT, rows, sheets['Серии'], episode_pages, updates, (ROOT/'ui22_subscriptions.js').read_text(encoding='utf-8'))
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
