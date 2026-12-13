@@ -1,0 +1,1572 @@
+[
+  {
+    "slug": "harry-potter",
+    "title": "Гарри Поттер",
+    "kind": "Киновселенная",
+    "description": "Фильмы о волшебном мире, уже доступные в каталоге.",
+    "accent": "#B9A2EE",
+    "bg": "#201A39",
+    "motif": "magic",
+    "members": [
+      [
+        "F00237",
+        "Фильмы",
+        "Harry Potter and the Order of the Phoenix",
+        "2007"
+      ],
+      [
+        "F00565",
+        "Фильмы",
+        "Harry Potter and the Prisoner of Azkaban",
+        "2004"
+      ]
+    ]
+  },
+  {
+    "slug": "marvel",
+    "title": "Marvel",
+    "kind": "Комиксы и киновселенные",
+    "description": "Экранизации комиксов Marvel, включая MCU и другие экранные вселенные.",
+    "accent": "#FF8E8E",
+    "bg": "#401923",
+    "motif": "shield",
+    "members": [
+      [
+        "F00011",
+        "Фильмы",
+        "Spider-Man: Brand New Day",
+        "2026"
+      ],
+      [
+        "F00159",
+        "Фильмы",
+        "Venom",
+        "2018"
+      ],
+      [
+        "F00160",
+        "Фильмы",
+        "Venom: Let There Be Carnage",
+        "2021"
+      ],
+      [
+        "F00344",
+        "Фильмы",
+        "Doctor Strange",
+        "2016"
+      ],
+      [
+        "F00345",
+        "Фильмы",
+        "Doctor Strange in the Multiverse of Madness",
+        "2022"
+      ],
+      [
+        "F00379",
+        "Фильмы",
+        "X-Men: Days of Future Past",
+        "2014"
+      ],
+      [
+        "F00384",
+        "Фильмы",
+        "Captain America: The Winter Soldier",
+        "2014"
+      ],
+      [
+        "F00402",
+        "Фильмы",
+        "X-Men",
+        "2000"
+      ],
+      [
+        "F00403",
+        "Фильмы",
+        "X-Men: The Last Stand",
+        "2006"
+      ],
+      [
+        "F00404",
+        "Фильмы",
+        "X-Men: First Class",
+        "2011"
+      ],
+      [
+        "F00405",
+        "Фильмы",
+        "Captain America: Civil War",
+        "2016"
+      ],
+      [
+        "F00417",
+        "Фильмы",
+        "Deadpool",
+        "2016"
+      ],
+      [
+        "F00418",
+        "Фильмы",
+        "Deadpool & Wolverine",
+        "2024"
+      ],
+      [
+        "F00419",
+        "Фильмы",
+        "Deadpool 2",
+        "2018"
+      ],
+      [
+        "F00440",
+        "Фильмы",
+        "Iron Man 2",
+        "2010"
+      ],
+      [
+        "F00533",
+        "Фильмы",
+        "The Wolverine",
+        "2013"
+      ],
+      [
+        "F00556",
+        "Фильмы",
+        "Captain America: The First Avenger",
+        "2011"
+      ],
+      [
+        "F00557",
+        "Фильмы",
+        "Captain Marvel",
+        "2019"
+      ],
+      [
+        "F00558",
+        "Фильмы",
+        "The Marvels",
+        "2023"
+      ],
+      [
+        "S00014",
+        "Сериалы",
+        "Agent Carter",
+        "2015"
+      ],
+      [
+        "S00076",
+        "Сериалы",
+        "WandaVision",
+        "2021"
+      ],
+      [
+        "S00198",
+        "Сериалы",
+        "Agents of S.H.I.E.L.D.",
+        "2013"
+      ],
+      [
+        "S00246",
+        "Сериалы",
+        "The Punisher",
+        "2017"
+      ],
+      [
+        "S00295",
+        "Сериалы",
+        "Loki",
+        "2021"
+      ],
+      [
+        "S00298",
+        "Сериалы",
+        "Moon Knight",
+        "2022"
+      ],
+      [
+        "S00354",
+        "Сериалы",
+        "Ms. Marvel",
+        "2022"
+      ],
+      [
+        "S00596",
+        "Сериалы",
+        "Hawkeye",
+        "2021"
+      ],
+      [
+        "S00600",
+        "Сериалы",
+        "Daredevil: Born Again",
+        "2025"
+      ],
+      [
+        "S00812",
+        "Сериалы",
+        "Daredevil",
+        "2015"
+      ],
+      [
+        "S00816",
+        "Сериалы",
+        "Jessica Jones",
+        "2015"
+      ],
+      [
+        "S00842",
+        "Сериалы",
+        "She-Hulk: Attorney at Law",
+        "2022"
+      ],
+      [
+        "S00867",
+        "Сериалы",
+        "The Defenders",
+        "2017"
+      ],
+      [
+        "M00147",
+        "Мультфильмы",
+        "Spider-Man: Into the Spider-Verse",
+        "2018"
+      ],
+      [
+        "M00233",
+        "Мультфильмы",
+        "Marvel Super Hero Adventures: Frost Fight!",
+        "2015"
+      ],
+      [
+        "M00269",
+        "Мультфильмы",
+        "Spider-Man: Across the Spider-Verse",
+        "2023"
+      ],
+      [
+        "MS00014",
+        "Мультсериалы",
+        "Your Friendly Neighborhood Spider-Man",
+        "2025"
+      ],
+      [
+        "MS00015",
+        "Мультсериалы",
+        "Ultimate Spider-Man",
+        "2012"
+      ],
+      [
+        "MS00017",
+        "Мультсериалы",
+        "Marvel Zombies",
+        "2025"
+      ],
+      [
+        "MS00018",
+        "Мультсериалы",
+        "Avengers Assemble",
+        "2012"
+      ],
+      [
+        "MS00021",
+        "Мультсериалы",
+        "X-Men",
+        "1992"
+      ],
+      [
+        "MS00022",
+        "Мультсериалы",
+        "X-Men '97",
+        "2024"
+      ],
+      [
+        "MS00027",
+        "Мультсериалы",
+        "The Avengers: Earth's Mightiest Heroes",
+        "2010"
+      ],
+      [
+        "MS00030",
+        "Мультсериалы",
+        "The Spectacular Spider-Man",
+        "2008"
+      ],
+      [
+        "MS00061",
+        "Мультсериалы",
+        "Guardians of the Galaxy",
+        "2015"
+      ],
+      [
+        "MS00064",
+        "Мультсериалы",
+        "Spider-Man",
+        "2017"
+      ]
+    ]
+  },
+  {
+    "slug": "dc",
+    "title": "DC",
+    "kind": "Комиксы и киновселенные",
+    "description": "Экранизации комиксов DC в кино, сериалах и анимации.",
+    "accent": "#8EC5FF",
+    "bg": "#142B46",
+    "motif": "shield",
+    "members": [
+      [
+        "F00069",
+        "Фильмы",
+        "Aquaman and the Lost Kingdom",
+        "2023"
+      ],
+      [
+        "F00142",
+        "Фильмы",
+        "Batman & Robin",
+        "1997"
+      ],
+      [
+        "F00143",
+        "Фильмы",
+        "Batman Begins",
+        "2005"
+      ],
+      [
+        "F00317",
+        "Фильмы",
+        "Joker: Folie à Deux",
+        "2024"
+      ],
+      [
+        "S00128",
+        "Сериалы",
+        "Gotham",
+        "2014"
+      ],
+      [
+        "S00287",
+        "Сериалы",
+        "DC's Legends of Tomorrow",
+        "2016"
+      ],
+      [
+        "S00353",
+        "Сериалы",
+        "Peacemaker",
+        "2022"
+      ],
+      [
+        "S00561",
+        "Сериалы",
+        "Doom Patrol",
+        "2019"
+      ],
+      [
+        "S00563",
+        "Сериалы",
+        "Gotham Knights",
+        "2023"
+      ],
+      [
+        "S00618",
+        "Сериалы",
+        "Arrow",
+        "2012"
+      ],
+      [
+        "S00626",
+        "Сериалы",
+        "Supergirl",
+        "2015"
+      ],
+      [
+        "S00635",
+        "Сериалы",
+        "Smallville",
+        "2001"
+      ],
+      [
+        "S00929",
+        "Сериалы",
+        "The Flash",
+        "2014"
+      ],
+      [
+        "S00954",
+        "Сериалы",
+        "Titans",
+        "2018"
+      ],
+      [
+        "S00959",
+        "Сериалы",
+        "Superman & Lois",
+        "2021"
+      ],
+      [
+        "M00166",
+        "Мультфильмы",
+        "Batman: Mask of the Phantasm",
+        "1993"
+      ],
+      [
+        "M00167",
+        "Мультфильмы",
+        "Batman Beyond: Return of the Joker",
+        "2000"
+      ],
+      [
+        "M00170",
+        "Мультфильмы",
+        "Batman: Year One",
+        "2011"
+      ],
+      [
+        "M00171",
+        "Мультфильмы",
+        "Batman: The Long Halloween, Part Two",
+        "2021"
+      ],
+      [
+        "M00172",
+        "Мультфильмы",
+        "Batman: The Long Halloween, Part One",
+        "2021"
+      ],
+      [
+        "M00173",
+        "Мультфильмы",
+        "Batman: Under the Red Hood",
+        "2010"
+      ],
+      [
+        "M00174",
+        "Мультфильмы",
+        "Batman: The Killing Joke",
+        "2016"
+      ],
+      [
+        "M00194",
+        "Мультфильмы",
+        "The Lego Batman Movie",
+        "2017"
+      ],
+      [
+        "M00201",
+        "Мультфильмы",
+        "Justice League: Gods and Monsters",
+        "2015"
+      ],
+      [
+        "M00202",
+        "Мультфильмы",
+        "Justice League: War",
+        "2014"
+      ],
+      [
+        "M00203",
+        "Мультфильмы",
+        "Justice League: Doom",
+        "2012"
+      ],
+      [
+        "M00204",
+        "Мультфильмы",
+        "Justice League: Crisis on Two Earths",
+        "2010"
+      ],
+      [
+        "M00205",
+        "Мультфильмы",
+        "Justice League: Throne of Atlantis",
+        "2015"
+      ],
+      [
+        "M00260",
+        "Мультфильмы",
+        "Justice League Dark",
+        "2017"
+      ],
+      [
+        "M00261",
+        "Мультфильмы",
+        "Justice League Dark: Apokolips War",
+        "2020"
+      ],
+      [
+        "MS00003",
+        "Мультсериалы",
+        "The Batman",
+        "2004"
+      ],
+      [
+        "MS00013",
+        "Мультсериалы",
+        "The New Batman Adventures",
+        "1997"
+      ]
+    ]
+  },
+  {
+    "slug": "disney",
+    "title": "Disney и Pixar",
+    "kind": "Анимация",
+    "description": "Избранные мультфильмы и анимационные проекты Disney и Pixar.",
+    "accent": "#A9D7FF",
+    "bg": "#172F49",
+    "motif": "castle",
+    "members": [
+      [
+        "M00002",
+        "Мультфильмы",
+        "Aladdin",
+        "1992"
+      ],
+      [
+        "M00004",
+        "Мультфильмы",
+        "Snow White and the Seven Dwarfs",
+        "1937"
+      ],
+      [
+        "M00008",
+        "Мультфильмы",
+        "Bambi",
+        "1942"
+      ],
+      [
+        "M00009",
+        "Мультфильмы",
+        "Bambi II",
+        "2006"
+      ],
+      [
+        "M00010",
+        "Мультфильмы",
+        "Up",
+        "2009"
+      ],
+      [
+        "M00014",
+        "Мультфильмы",
+        "Finding Dory",
+        "2016"
+      ],
+      [
+        "M00015",
+        "Мультфильмы",
+        "Finding Nemo",
+        "2003"
+      ],
+      [
+        "M00023",
+        "Мультфильмы",
+        "Inside Out 2",
+        "2024"
+      ],
+      [
+        "M00035",
+        "Мультфильмы",
+        "Soul",
+        "2020"
+      ],
+      [
+        "M00040",
+        "Мультфильмы",
+        "Zootopia",
+        "2016"
+      ],
+      [
+        "M00041",
+        "Мультфильмы",
+        "Zootopia 2",
+        "2025"
+      ],
+      [
+        "M00043",
+        "Мультфильмы",
+        "Cinderella",
+        "1949"
+      ],
+      [
+        "M00044",
+        "Мультфильмы",
+        "Toy Story",
+        "1995"
+      ],
+      [
+        "M00054",
+        "Мультфильмы",
+        "WALL·E",
+        "2008"
+      ],
+      [
+        "M00056",
+        "Мультфильмы",
+        "Toy Story 3",
+        "2010"
+      ],
+      [
+        "M00057",
+        "Мультфильмы",
+        "Toy Story 2",
+        "1999"
+      ],
+      [
+        "M00060",
+        "Мультфильмы",
+        "Monsters, Inc.",
+        "2001"
+      ],
+      [
+        "M00067",
+        "Мультфильмы",
+        "Luca",
+        "2021"
+      ],
+      [
+        "M00074",
+        "Мультфильмы",
+        "The Nightmare Before Christmas",
+        "1993"
+      ],
+      [
+        "M00078",
+        "Мультфильмы",
+        "Moana 2",
+        "2024"
+      ],
+      [
+        "M00086",
+        "Мультфильмы",
+        "Olaf's Frozen Adventure",
+        "2017"
+      ],
+      [
+        "M00105",
+        "Мультфильмы",
+        "Ratatouille",
+        "2007"
+      ],
+      [
+        "M00125",
+        "Мультфильмы",
+        "The Incredibles",
+        "2004"
+      ],
+      [
+        "M00126",
+        "Мультфильмы",
+        "Incredibles 2",
+        "2018"
+      ],
+      [
+        "M00127",
+        "Мультфильмы",
+        "Coco",
+        "2017"
+      ],
+      [
+        "M00130",
+        "Мультфильмы",
+        "Tarzan",
+        "1999"
+      ],
+      [
+        "M00131",
+        "Мультфильмы",
+        "Cars",
+        "2006"
+      ],
+      [
+        "M00132",
+        "Мультфильмы",
+        "Cars 2",
+        "2011"
+      ],
+      [
+        "M00133",
+        "Мультфильмы",
+        "Cars 3",
+        "2017"
+      ],
+      [
+        "M00139",
+        "Мультфильмы",
+        "Monsters University",
+        "2013"
+      ],
+      [
+        "M00140",
+        "Мультфильмы",
+        "Frozen",
+        "2013"
+      ],
+      [
+        "M00141",
+        "Мультфильмы",
+        "Frozen II",
+        "2019"
+      ],
+      [
+        "M00142",
+        "Мультфильмы",
+        "Frozen Fever",
+        "2015"
+      ],
+      [
+        "M00144",
+        "Мультфильмы",
+        "Brave",
+        "2012"
+      ],
+      [
+        "M00157",
+        "Мультфильмы",
+        "Elemental",
+        "2023"
+      ],
+      [
+        "M00159",
+        "Мультфильмы",
+        "Encanto",
+        "2021"
+      ],
+      [
+        "M00161",
+        "Мультфильмы",
+        "Turning Red",
+        "2022"
+      ],
+      [
+        "M00169",
+        "Мультфильмы",
+        "Lilo & Stitch 2: Stitch Has a Glitch",
+        "2005"
+      ],
+      [
+        "M00175",
+        "Мультфильмы",
+        "Hercules",
+        "1997"
+      ],
+      [
+        "M00176",
+        "Мультфильмы",
+        "Inside Out",
+        "2015"
+      ],
+      [
+        "M00180",
+        "Мультфильмы",
+        "Cinderella II: Dreams Come True",
+        "2002"
+      ],
+      [
+        "M00184",
+        "Мультфильмы",
+        "The Lion King",
+        "1994"
+      ],
+      [
+        "M00185",
+        "Мультфильмы",
+        "The Lion King II: Simba's Pride",
+        "1998"
+      ],
+      [
+        "M00190",
+        "Мультфильмы",
+        "Beauty and the Beast",
+        "1991"
+      ],
+      [
+        "M00191",
+        "Мультфильмы",
+        "Beauty and the Beast: The Enchanted Christmas",
+        "1997"
+      ],
+      [
+        "M00206",
+        "Мультфильмы",
+        "Lilo & Stitch",
+        "2002"
+      ],
+      [
+        "M00212",
+        "Мультфильмы",
+        "Moana",
+        "2016"
+      ],
+      [
+        "M00217",
+        "Мультфильмы",
+        "Mulan",
+        "1998"
+      ],
+      [
+        "M00218",
+        "Мультфильмы",
+        "Mulan II",
+        "2004"
+      ],
+      [
+        "M00231",
+        "Мультфильмы",
+        "Pocahontas",
+        "1995"
+      ],
+      [
+        "M00237",
+        "Мультфильмы",
+        "Tangled",
+        "2010"
+      ],
+      [
+        "M00238",
+        "Мультфильмы",
+        "Tangled Ever After",
+        "2012"
+      ],
+      [
+        "M00242",
+        "Мультфильмы",
+        "The Little Mermaid",
+        "1989"
+      ],
+      [
+        "M00243",
+        "Мультфильмы",
+        "The Little Mermaid II: Return to the Sea",
+        "2000"
+      ],
+      [
+        "M00244",
+        "Мультфильмы",
+        "The Little Mermaid: Ariel's Beginning",
+        "2008"
+      ],
+      [
+        "M00258",
+        "Мультфильмы",
+        "Sleeping Beauty",
+        "1958"
+      ],
+      [
+        "MS00010",
+        "Мультсериалы",
+        "Zootopia+",
+        "2022"
+      ]
+    ]
+  },
+  {
+    "slug": "halloween",
+    "title": "Хэллоуин",
+    "kind": "Тематическая подборка",
+    "description": "Мистические и сказочные истории для хэллоуинского настроения; не только фильмы о самом празднике.",
+    "accent": "#FFBD77",
+    "bg": "#3E241B",
+    "motif": "moon",
+    "members": [
+      [
+        "F00561",
+        "Фильмы",
+        "Casper",
+        "1995"
+      ],
+      [
+        "S00887",
+        "Сериалы",
+        "Wednesday",
+        "2022"
+      ],
+      [
+        "M00049",
+        "Мультфильмы",
+        "Coraline",
+        "2008"
+      ],
+      [
+        "M00074",
+        "Мультфильмы",
+        "The Nightmare Before Christmas",
+        "1993"
+      ],
+      [
+        "M00080",
+        "Мультфильмы",
+        "Hotel Transylvania",
+        "2012"
+      ],
+      [
+        "M00081",
+        "Мультфильмы",
+        "Hotel Transylvania 2",
+        "2015"
+      ],
+      [
+        "M00136",
+        "Мультфильмы",
+        "Corpse Bride",
+        "2005"
+      ],
+      [
+        "M00171",
+        "Мультфильмы",
+        "Batman: The Long Halloween, Part Two",
+        "2021"
+      ],
+      [
+        "M00172",
+        "Мультфильмы",
+        "Batman: The Long Halloween, Part One",
+        "2021"
+      ],
+      [
+        "M00214",
+        "Мультфильмы",
+        "Monster Pets: A Hotel Transylvania Short",
+        "2021"
+      ],
+      [
+        "M00215",
+        "Мультфильмы",
+        "Hotel Transylvania 3: Summer Vacation",
+        "2018"
+      ],
+      [
+        "M00216",
+        "Мультфильмы",
+        "Hotel Transylvania: Transformania",
+        "2022"
+      ],
+      [
+        "M00250",
+        "Мультфильмы",
+        "The Addams Family",
+        "2019"
+      ]
+    ]
+  },
+  {
+    "slug": "vampires",
+    "title": "Вампиры",
+    "kind": "Тематическая подборка",
+    "description": "Истории, в которых вампиры занимают центральное место.",
+    "accent": "#F69BAE",
+    "bg": "#3B152A",
+    "motif": "moon",
+    "members": [
+      [
+        "F00067",
+        "Фильмы",
+        "Vampire Academy",
+        "2014"
+      ],
+      [
+        "F00361",
+        "Фильмы",
+        "Dracula: A Love Tale",
+        "2025"
+      ],
+      [
+        "F00374",
+        "Фильмы",
+        "Bram Stoker's Dracula",
+        "1992"
+      ],
+      [
+        "F00399",
+        "Фильмы",
+        "Dracula Untold",
+        "2014"
+      ],
+      [
+        "F00517",
+        "Фильмы",
+        "Interview with the Vampire: The Vampire Chronicles",
+        "1994"
+      ],
+      [
+        "F00526",
+        "Фильмы",
+        "Cirque du Freak: The Vampire's Assistant",
+        "2009"
+      ],
+      [
+        "S00016",
+        "Сериалы",
+        "Vampire Academy",
+        "2022"
+      ],
+      [
+        "S00036",
+        "Сериалы",
+        "Buffy the Vampire Slayer",
+        "1997"
+      ],
+      [
+        "S00075",
+        "Сериалы",
+        "Van Helsing",
+        "2016"
+      ],
+      [
+        "S00104",
+        "Сериалы",
+        "Let the Right One In",
+        "2022"
+      ],
+      [
+        "S00163",
+        "Сериалы",
+        "The Vampire Diaries",
+        "2009"
+      ],
+      [
+        "S00175",
+        "Сериалы",
+        "The Originals",
+        "2013"
+      ],
+      [
+        "S00371",
+        "Сериалы",
+        "Interview with the Vampire",
+        "2022"
+      ],
+      [
+        "S00386",
+        "Сериалы",
+        "Legacies",
+        "2018"
+      ],
+      [
+        "S00404",
+        "Сериалы",
+        "True Blood",
+        "2008"
+      ],
+      [
+        "S00855",
+        "Сериалы",
+        "Dracula",
+        "2020"
+      ],
+      [
+        "S00856",
+        "Сериалы",
+        "Dracula",
+        "2013"
+      ],
+      [
+        "M00080",
+        "Мультфильмы",
+        "Hotel Transylvania",
+        "2012"
+      ],
+      [
+        "M00081",
+        "Мультфильмы",
+        "Hotel Transylvania 2",
+        "2015"
+      ],
+      [
+        "M00215",
+        "Мультфильмы",
+        "Hotel Transylvania 3: Summer Vacation",
+        "2018"
+      ],
+      [
+        "M00216",
+        "Мультфильмы",
+        "Hotel Transylvania: Transformania",
+        "2022"
+      ],
+      [
+        "M00276",
+        "Мультфильмы",
+        "Vampire Hunter D",
+        "2001"
+      ]
+    ]
+  },
+  {
+    "slug": "teen-series",
+    "title": "Подростковые сериалы",
+    "kind": "Тематическая подборка",
+    "description": "Сериалы о подростках, школе, дружбе и взрослении.",
+    "accent": "#F0B6DE",
+    "bg": "#392441",
+    "motif": "stars",
+    "members": [
+      [
+        "S00004",
+        "Сериалы",
+        "Teen Wolf",
+        "2011"
+      ],
+      [
+        "S00005",
+        "Сериалы",
+        "Faking It",
+        "2014"
+      ],
+      [
+        "S00007",
+        "Сериалы",
+        "13 Reasons Why",
+        "2017"
+      ],
+      [
+        "S00090",
+        "Сериалы",
+        "Outer Banks",
+        "2020"
+      ],
+      [
+        "S00157",
+        "Сериалы",
+        "Ginny & Georgia",
+        "2021"
+      ],
+      [
+        "S00163",
+        "Сериалы",
+        "The Vampire Diaries",
+        "2009"
+      ],
+      [
+        "S00351",
+        "Сериалы",
+        "Pretty Little Liars: Original Sin",
+        "2022"
+      ],
+      [
+        "S00553",
+        "Сериалы",
+        "Riverdale",
+        "2017"
+      ],
+      [
+        "S00607",
+        "Сериалы",
+        "Gossip Girl",
+        "2021"
+      ],
+      [
+        "S00622",
+        "Сериалы",
+        "Skam",
+        "2015"
+      ],
+      [
+        "S00697",
+        "Сериалы",
+        "One Tree Hill",
+        "2003"
+      ],
+      [
+        "S00785",
+        "Сериалы",
+        "Never Have I Ever",
+        "2020"
+      ],
+      [
+        "S00887",
+        "Сериалы",
+        "Wednesday",
+        "2022"
+      ],
+      [
+        "S00927",
+        "Сериалы",
+        "Pretty Little Liars",
+        "2010"
+      ],
+      [
+        "S00932",
+        "Сериалы",
+        "Skins",
+        "2007"
+      ],
+      [
+        "S00935",
+        "Сериалы",
+        "Gossip Girl",
+        "2007"
+      ],
+      [
+        "S00946",
+        "Сериалы",
+        "Heartstopper",
+        "2022"
+      ],
+      [
+        "S00948",
+        "Сериалы",
+        "Skam France",
+        "2018"
+      ],
+      [
+        "S00956",
+        "Сериалы",
+        "Sex Education",
+        "2019"
+      ],
+      [
+        "S00957",
+        "Сериалы",
+        "Euphoria",
+        "2019"
+      ],
+      [
+        "S00958",
+        "Сериалы",
+        "The Summer I Turned Pretty",
+        "2022"
+      ],
+      [
+        "S00994",
+        "Сериалы",
+        "The O.C.",
+        "2003"
+      ],
+      [
+        "S01020",
+        "Сериалы",
+        "Skam España",
+        "2018"
+      ]
+    ]
+  },
+  {
+    "slug": "book-adaptations",
+    "title": "Экранизации книг",
+    "kind": "Тематическая подборка",
+    "description": "Избранные экранизации литературных произведений; без автоматического приписывания источника по жанру.",
+    "accent": "#EAD19B",
+    "bg": "#352D22",
+    "motif": "book",
+    "members": [
+      [
+        "F00002",
+        "Фильмы",
+        "The Hunger Games",
+        "2012"
+      ],
+      [
+        "F00003",
+        "Фильмы",
+        "The Hunger Games: Catching Fire",
+        "2013"
+      ],
+      [
+        "F00004",
+        "Фильмы",
+        "The Hunger Games: Mockingjay - Part 1",
+        "2014"
+      ],
+      [
+        "F00005",
+        "Фильмы",
+        "The Hunger Games: Mockingjay - Part 2",
+        "2015"
+      ],
+      [
+        "F00006",
+        "Фильмы",
+        "The Hunger Games: The Ballad of Songbirds & Snakes",
+        "2023"
+      ],
+      [
+        "F00067",
+        "Фильмы",
+        "Vampire Academy",
+        "2014"
+      ],
+      [
+        "F00104",
+        "Фильмы",
+        "The Maze Runner",
+        "2014"
+      ],
+      [
+        "F00173",
+        "Фильмы",
+        "The Fault in Our Stars",
+        "2014"
+      ],
+      [
+        "F00203",
+        "Фильмы",
+        "The Book Thief",
+        "2013"
+      ],
+      [
+        "F00237",
+        "Фильмы",
+        "Harry Potter and the Order of the Phoenix",
+        "2007"
+      ],
+      [
+        "F00258",
+        "Фильмы",
+        "Pride and Prejudice and Zombies",
+        "2015"
+      ],
+      [
+        "F00325",
+        "Фильмы",
+        "Divergent",
+        "2014"
+      ],
+      [
+        "F00331",
+        "Фильмы",
+        "The Notebook",
+        "2004"
+      ],
+      [
+        "F00335",
+        "Фильмы",
+        "Me Before You",
+        "2016"
+      ],
+      [
+        "F00374",
+        "Фильмы",
+        "Bram Stoker's Dracula",
+        "1992"
+      ],
+      [
+        "F00383",
+        "Фильмы",
+        "The Mortal Instruments: City of Bones",
+        "2013"
+      ],
+      [
+        "F00385",
+        "Фильмы",
+        "The Giver",
+        "2014"
+      ],
+      [
+        "F00415",
+        "Фильмы",
+        "The Devil Wears Prada",
+        "2006"
+      ],
+      [
+        "F00423",
+        "Фильмы",
+        "If I Stay",
+        "2014"
+      ],
+      [
+        "F00442",
+        "Фильмы",
+        "The Time Traveler's Wife",
+        "2008"
+      ],
+      [
+        "F00494",
+        "Фильмы",
+        "The Golden Compass",
+        "2007"
+      ],
+      [
+        "F00517",
+        "Фильмы",
+        "Interview with the Vampire: The Vampire Chronicles",
+        "1994"
+      ],
+      [
+        "F00526",
+        "Фильмы",
+        "Cirque du Freak: The Vampire's Assistant",
+        "2009"
+      ],
+      [
+        "F00543",
+        "Фильмы",
+        "Gone Girl",
+        "2014"
+      ],
+      [
+        "F00551",
+        "Фильмы",
+        "The Princess Diaries",
+        "2001"
+      ],
+      [
+        "F00565",
+        "Фильмы",
+        "Harry Potter and the Prisoner of Azkaban",
+        "2004"
+      ],
+      [
+        "S00016",
+        "Сериалы",
+        "Vampire Academy",
+        "2022"
+      ],
+      [
+        "S00064",
+        "Сериалы",
+        "Bridgerton",
+        "2020"
+      ],
+      [
+        "S00077",
+        "Сериалы",
+        "The Witcher",
+        "2019"
+      ],
+      [
+        "S00160",
+        "Сериалы",
+        "Brave New World",
+        "2020"
+      ],
+      [
+        "S00163",
+        "Сериалы",
+        "The Vampire Diaries",
+        "2009"
+      ],
+      [
+        "S00170",
+        "Сериалы",
+        "House of the Dragon",
+        "2022"
+      ],
+      [
+        "S00192",
+        "Сериалы",
+        "The Time Traveler's Wife",
+        "2022"
+      ],
+      [
+        "S00218",
+        "Сериалы",
+        "Game of Thrones",
+        "2011"
+      ],
+      [
+        "S00260",
+        "Сериалы",
+        "The Wheel of Time",
+        "2021"
+      ],
+      [
+        "S00327",
+        "Сериалы",
+        "Outlander",
+        "2014"
+      ],
+      [
+        "S00339",
+        "Сериалы",
+        "The Mist",
+        "2017"
+      ],
+      [
+        "S00371",
+        "Сериалы",
+        "Interview with the Vampire",
+        "2022"
+      ],
+      [
+        "S00404",
+        "Сериалы",
+        "True Blood",
+        "2008"
+      ],
+      [
+        "S00470",
+        "Сериалы",
+        "Percy Jackson and the Olympians",
+        "2023"
+      ],
+      [
+        "S00512",
+        "Сериалы",
+        "The Thorn Birds",
+        "1983"
+      ],
+      [
+        "S00549",
+        "Сериалы",
+        "The Handmaid's Tale",
+        "2017"
+      ],
+      [
+        "S00648",
+        "Сериалы",
+        "His Dark Materials",
+        "2019"
+      ],
+      [
+        "S00649",
+        "Сериалы",
+        "Shadow and Bone",
+        "2021"
+      ],
+      [
+        "S00690",
+        "Сериалы",
+        "The Queen's Gambit",
+        "2020"
+      ],
+      [
+        "S00762",
+        "Сериалы",
+        "Anne with an E",
+        "2017"
+      ],
+      [
+        "S00917",
+        "Сериалы",
+        "Little Women",
+        "2017"
+      ],
+      [
+        "S00927",
+        "Сериалы",
+        "Pretty Little Liars",
+        "2010"
+      ],
+      [
+        "S00935",
+        "Сериалы",
+        "Gossip Girl",
+        "2007"
+      ],
+      [
+        "S00958",
+        "Сериалы",
+        "The Summer I Turned Pretty",
+        "2022"
+      ],
+      [
+        "S01003",
+        "Сериалы",
+        "The Stand",
+        "2020"
+      ],
+      [
+        "S01013",
+        "Сериалы",
+        "Shadowhunters: The Mortal Instruments",
+        "2016"
+      ],
+      [
+        "M00049",
+        "Мультфильмы",
+        "Coraline",
+        "2008"
+      ]
+    ]
+  }
+]
