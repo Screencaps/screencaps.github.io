@@ -9,7 +9,7 @@ from ui09_popularity import poster_sources, PLACEHOLDER
 LINK='<link rel="stylesheet" href="/assets/sc-related.css">'
 START='<section class="sc-related" aria-labelledby="sc-related-title">'
 END='</section><!--sc-ui13-end-->'
-ANCHOR='</article></section></main>'
+ANCHOR='<!--sc-ui11-actions-end--></article></section>'
 LIMIT=6
 SERIES={'Сериалы','Дорамы','Мультсериалы'}
 CSS="""/* UI13: scoped recommendations, no script or data fetch. */
@@ -111,7 +111,7 @@ def enhance(s,block):
     if not block:return s
     if s.count('</head>')!=1 or s.count(ANCHOR)!=1 or START in s or LINK in s or 'data-sc-work-card' not in s:
         raise ValueError('UI13 unexpected canonical markup')
-    new=s.replace(ANCHOR,'</article>'+block+'</section></main>',1).replace('</head>',LINK+'</head>',1)
+    new=s.replace(ANCHOR,'<!--sc-ui11-actions-end--></article>'+block+'</section>',1).replace('</head>',LINK+'</head>',1)
     if len(new.encode())-len(s.encode())>16000:raise ValueError('UI13 size budget exceeded')
     return new
 
