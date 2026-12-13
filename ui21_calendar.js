@@ -33,8 +33,7 @@ let calSelected=calMax,calMode='all';
 const calMonthFormat=new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric',timeZone:'UTC'});
 const calDayFormat=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
 const calNumber=new Intl.NumberFormat('ru-RU');
-function calMatches(row){
- const range=calRange(calSelected,calMode);
+function calMatches(row,range){
  const iso=calRowDate.get(row);
  return !range||(iso>=range[0]&&iso<=range[1]);
 }
