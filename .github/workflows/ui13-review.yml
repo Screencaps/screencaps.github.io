@@ -1,0 +1,32 @@
+name: UI13 related works review (no deploy)
+on:
+  push:
+    branches:
+      - ui13-related-works-review
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile generate_catalog.py ui13_related.py tests/test_ui13.py tests/check_ui13.py
+      - run: python tests/test_ui13.py
+      - run: python tests/test_ui12.py
+      - run: python tests/test_ui11.py
+      - run: python tests/test_ui10.py
+      - run: python tests/test_ui09.py
+      - run: python -m pip install Pillow playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/check_winter_header.py
+      - name: Validate UI13 and all UI08–UI12 safeguards on real read-only data
+        env:
+          SC_METRIKA_READ_TOKEN: ${{ secrets.SC_METRIKA_READ_TOKEN }}
+        run: python tests/check_ui13.py
+      - run: git diff --exit-code
