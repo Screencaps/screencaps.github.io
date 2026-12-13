@@ -87,6 +87,87 @@ def browser_compare(root,before,sheets):
                 for width in (320,390,768,1440):
                     page.set_viewport_size({'width':width,'height':900})
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),width
+                def state():
+                    return page.evaluate("""()=>({state:catalogState(),count:document.querySelector('#count').innerText,cards:[...document.querySelectorAll('#cards .movie')].map(a=>a.getAttribute('href'))})""")
+                def result_only():
+                    x=state()
+                    x['state'].pop('scroll',None)
+                    return x
+                # Exercise each alphabet and compare both the count and actual ordered IDs.
+                for bar,letters in (('ru',('А','Б','Я','0–9')),('en',('A','M','Z'))):
+                    for ch in letters:
+                        page.locator('#'+bar).get_by_role('button',name=ch,exact=True).click(force=True)
+                        checks.append(result_only())
+                page.locator('#reset').click(force=True)
+                # Select filters from an actual work with complete metadata.
+                sample=page.evaluate("""()=>data.find(f=>f.year>=1888&&f.year<=new Date().getFullYear()+1&&parts(f.country).length&&parts(f.genres).length)""")
+                assert sample
+                country=page.evaluate("(f)=>[...document.querySelector('#country').options].find(o=>o.value.toLowerCase()===parts(f.country)[0].toLowerCase()).value",sample)
+                genre=page.evaluate("(f)=>[...document.querySelector('#genres').options].find(o=>o.value.toLowerCase()===parts(f.genres)[0].toLowerCase()).value",sample)
+                page.locator('#country').select_option(country)
+                checks.append(result_only())
+                page.locator('#genres').select_option([genre])
+                checks.append(result_only())
+                page.locator('#from').select_option(str(sample['year']))
+                page.locator('#to').select_option(str(sample['year']))
+                checks.append(result_only())
+                assert page.evaluate("document.querySelectorAll('#cards .movie').length>0")
+                page.locator('#reset').click(force=True)
+                page.locator('#categories').get_by_role('button',name='Фильмы',exact=True).click(force=True)
+                page.locator('#pager').get_by_role('button',name='→',exact=True).click(force=True)
+                assert page.evaluate('catalogState().page')==2
+                checks.append(result_only())
+                page.locator('#pager').get_by_role('button',name='←',exact=True).click(force=True)
+                assert page.evaluate('catalogState().page')==1
+                checks.append(result_only())
+                page.locator('#pager').get_by_role('button',name='→',exact=True).click(force=True)
+                # Open a card from the second page and return via the site's own link.
+                first=page.locator('#cards .movie').first
+                first.scroll_into_view_if_needed()
+                saved=result_only()
+                work_id=first.get_attribute('href').split('/')[-1].removesuffix('.html')
+                first.click(force=True)
+                page.wait_for_url(re.compile(r'/films/[^/]+\.html'))
+                back=page.locator('#detail [data-sc-back]')
+                back.wait_for()
+                assert 'scReturn=' in back.get_attribute('href')
+                scroll=page.evaluate("()=>{const token=new URLSearchParams(location.search).get('scBack');const k=Object.keys(sessionStorage).find(k=>k.endsWith(':'+token));return JSON.parse(sessionStorage.getItem(k)).scroll}")
+                back.click(force=True)
+                page.wait_for_function('!loading && !restoring && navReady && data.length>0 && catalogState().page===2',timeout=120000)
+                assert result_only()==saved,('Restored filters differ',result_only(),saved)
+                page.wait_for_function('(y)=>Math.abs(scrollY-y)<=4',arg=scroll)
+                print('PASS UI08 alphabet, country, genre, years, pagination and return position',mode,flush=True)
+                # Favorite and history use the same local keys and static card URLs.
+                page.locator('#cards .movie').first.click(force=True)
+                page.wait_for_url(re.compile(r'/films/[^/]+\.html'))
+                fav=page.locator('#detail [data-sc-fav="'+work_id+'"]').first
+                fav.click(force=True)
+                page.wait_for_function("document.querySelector('header [data-sc-count=favorites]').textContent==='1'")
+                page.locator('header .sc-utility a[href="/favorites.html"]').click(force=True)
+                page.wait_for_url('**/favorites.html')
+                page.locator('#sc-library-grid [data-sc-fav="'+work_id+'"]').wait_for()
+                page.locator('header .sc-utility a[href="/history.html"]').click(force=True)
+                page.wait_for_url('**/history.html')
+                page.locator('#sc-library-grid [data-sc-fav="'+work_id+'"]').wait_for()
+                page.goto(ORIGIN+'/films/'+work_id+'.html',wait_until='domcontentloaded')
+                page.locator('header .sc-utility button').click(force=True)
+                page.wait_for_url(lambda u:'/films/' in u and '/'+work_id+'.html' not in u)
+                print('PASS UI08 favorites, history and random work',mode,flush=True)
+                # Choose a published regular episode with a stable generated URL.
+                import json
+                epmap=json.loads(next((root/'assets').glob('episode-pages-*.json')).read_text(encoding='utf-8'))
+                ep=next(r for r in sheets['Серии'] if r.get('Статус','').strip().lower()=='опубликовано' and r.get('ID серии') in epmap and r.get('ID произведения')!='MS00059' and r.get('Альбом ВК') and epmap[r['ID серии']].endswith('/'+r['ID серии']+'.html'))
+                from urllib.parse import urlencode
+                query='/?'+urlencode({'film':ep['ID произведения'],'episode':ep['ID серии']})
+                page.goto(ORIGIN+query,wait_until='domcontentloaded')
+                page.wait_for_function("!loading && !document.querySelector('#detail').hidden && !!document.querySelector('#detail h3')",timeout=120000)
+                detail=page.locator('#detail').inner_text()
+                assert 'Серия не найдена' not in detail and 'Материалы ВКонтакте' in detail
+                checks.append(page.locator('#detail a').evaluate_all("(a)=>a.map(e=>e.getAttribute('href'))"))
+                assert page.evaluate("(id)=>episodePages.has(id)",ep['ID серии'])
+                print('PASS UI08 legacy episode URL',mode,ep['ID серии'],flush=True)
+                page.goto(ORIGIN+'/',wait_until='domcontentloaded')
+                page.wait_for_function('!loading && data.length>0 && document.querySelector("#cards .movie")',timeout=120000)
                 page.locator('#cards .movie').first.click(force=True)
                 page.wait_for_url(re.compile(r'/films/[^/]+\.html'))
                 page.locator('header .sc-utility [data-sc-count="history"]').wait_for()
