@@ -41,6 +41,8 @@ jobs:
             screencaps-posters-v1-
 
       - name: Generate catalog
+        env:
+          SC_METRIKA_READ_TOKEN: ${{ secrets.SC_METRIKA_READ_TOKEN }}
         run: python generate_catalog.py
 
       - name: Configure Pages
