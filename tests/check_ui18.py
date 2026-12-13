@@ -89,6 +89,17 @@ def main():
                     assert dlg.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),width
                 page.keyboard.press('Escape');assert not dlg.is_visible()
                 assert share.is_focused()
+            # Special releases are inline anchor targets, not invented episode pages.
+            special=next((p for p in originals if p.parent==root/'films' and 'class="episode-card" id="' in p.read_text(encoding='utf-8')),None)
+            if special:
+                path='/'+special.relative_to(root).as_posix()
+                page.goto(origin+path,wait_until='domcontentloaded',timeout=120000)
+                card=page.locator('article.episode-card[id]').first
+                sid=card.get_attribute('id')
+                card.evaluate("e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true}")
+                card.locator('[data-sc-share]').click()
+                assert page.locator('.sc-share-dialog input').input_value()==u.SITE+path+'#'+sid
+                page.keyboard.press('Escape')
             print('UI18 BROWSER PASS: 5 categories, episode, collections, updates, home; canonical copy, social URLs, native-share mock, offline QR, Escape and 4 widths',flush=True)
             assert not errors,errors
             assert not any('docs.google.com/spreadsheets' in x for x in requests)
