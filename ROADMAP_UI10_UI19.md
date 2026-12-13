@@ -19,3 +19,6 @@ UI12 review: seasonal progress derived from the existing displayed episode statu
 
 
 UI13 review: up to six same-category related works using normalized genres/directors, country, year proximity and a small bonus for available frames. At least one shared genre or director required. No duplicate identities or self-links, no new metadata requests; use existing poster sources, lazy loading, hide empty shelves. Canonical work pages only, previous HTML exactly recoverable. Full UI08–UI12 regression, scope and browser checks before merge.
+
+
+UI14 review: remove duplicate legacy recent list from home after UI10; preserve both showcase shelves and fast catalog. Updates page groups existing dated episode records by exact parent ID and season; each original dated entry and target remains accessible, including merged aliases and gaps. Existing category/type filters count original entries, 40 groups per page with JS, full static history without JS. Posters reuse existing sources. Only index.html, updates.html and new scoped assets change in generated output. Full UI08–UI13 regression and live validation required.
