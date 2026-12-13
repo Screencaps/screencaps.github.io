@@ -90,7 +90,8 @@ def audit(root):
                 if urlsplit(image).scheme!='https':issue('error','og_image_scheme',rel,image)
                 refs.append((rel,'og:image',image))
         for kind,ref in h.refs:
-            refs.append((rel,kind,urljoin(base,ref)))
+            try:refs.append((rel,kind,urljoin(base,ref)))
+            except ValueError:issue('error','invalid_url',rel,ref)
     # Resolve each reference against the generated file inventory and actual anchor IDs.
     for rel,kind,url in refs:
         try:u=urlsplit(url)
