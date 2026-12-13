@@ -21,7 +21,7 @@ def main():
     for i in range(60):
         try:
             home,ms=get('/')
-            if b'scSnapshotActive' in home and b'catalog-index-' in home and b'id="sc-popularity"' in home:break
+            if b'scSnapshotActive' in home and b'catalog-index-' in home and b'id="sc-popularity-style"' in home and b'class="sc-pop-card"' in home:break
         except Exception as e:print('Waiting for deployment:',str(e),flush=True)
         time.sleep(10)
     else:raise AssertionError('UI09 not visible on public site')
@@ -68,6 +68,8 @@ def main():
                 assert panel.count()==1
                 groups=panel.locator('details')
                 assert groups.count()==6
+                assert panel.locator('details[open]').count()==0
+                assert 'Метрик' not in panel.inner_text() and 'просмотров' not in panel.inner_text()
                 totals=[]
                 for g in groups.all():
                     g.locator('summary').click()
@@ -75,18 +77,28 @@ def main():
                     assert items.count()<=20
                     links=g.locator('li a').evaluate_all('(a)=>a.map(e=>e.getAttribute("href"))')
                     assert len(links)==len(set(links)) and all(re.fullmatch(r'/films/[A-Za-z0-9_-]+\.html',u) for u in links)
-                    nums=[int(re.search(r' — (\d+) просмотров\Z',li.inner_text()).group(1)) for li in items.all()]
-                    assert nums==sorted(nums,reverse=True) and all(n>0 for n in nums)
-                    totals.append({'positions':len(nums),'views':sum(nums)})
+                    assert items.count()==g.locator('a.sc-pop-card img[loading=lazy][decoding=async]').count()
+                    assert items.count()==g.locator('a.sc-pop-card span').count()
+                    assert all(t.strip() for t in g.locator('a.sc-pop-card span').all_text_contents())
+                    assert 'просмотров' not in g.inner_text() and 'Метрик' not in g.inner_text()
+                    images=g.locator('a.sc-pop-card img')
+                    if items.count():
+                        im=images.first
+                        im.scroll_into_view_if_needed()
+                        page.wait_for_function("img=>img.complete && img.naturalWidth>0",arg=im.element_handle(),timeout=30000)
+                        assert im.bounding_box()['width']<=105
+                    totals.append({'positions':items.count()})
                     g.locator('summary').click()
                 assert totals[0]['positions']>0
-                print('LIVE UI09 ranks (all, films, series, cartoons, animated series, dramas):',json.dumps(totals),flush=True)
-                print('LIVE UI09 period:',panel.locator('p').first.inner_text(),flush=True)
+                print('LIVE UI09 poster groups:',json.dumps(totals),flush=True)
+                print('LIVE UI09 compact posters, hidden metrics, titles and lazy loading PASS',flush=True)
                 target=groups.first.locator('li a').first.get_attribute('href')
+                target_title=groups.first.locator('a.sc-pop-card span').first.text_content().strip()
                 for width in (320,390,768,1440):
                     page.set_viewport_size({'width':width,'height':900})
                     groups.first.locator('summary').click()
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+                    assert groups.first.locator('a.sc-pop-card img').first.bounding_box()['width']<=105
                     groups.first.locator('summary').click()
                 print('LIVE UI09 expanded mobile panels PASS',flush=True)
                 name=page.locator('#cards .movie .info strong').first.inner_text()
@@ -101,10 +113,11 @@ def main():
                 print('LIVE responsive, search, stats, snapshot PASS',flush=True)
                 groups.first.locator('summary').click()
                 with page.expect_response(lambda r:r.request.is_navigation_request() and r.url==SITE+target,timeout=60000) as nav:
-                    groups.first.locator('li a').first.click()
+                    groups.first.locator('a.sc-pop-card img').first.click()
                 assert nav.value.status==200
                 page.wait_for_url(SITE+target,wait_until='domcontentloaded',timeout=60000)
                 page.locator('#detail h2').wait_for()
+                assert page.locator('#detail h2').inner_text().strip()==target_title
                 print('LIVE UI09 ranked work link HTTP 200 PASS',flush=True)
             assert not errors,errors
             page.close()
