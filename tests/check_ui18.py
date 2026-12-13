@@ -57,7 +57,7 @@ def main():
             for path in paths:
                 canonical=u.SITE+path
                 page.goto(origin+path+'?scBack=ui18-test&utm_source=test',wait_until='domcontentloaded',timeout=120000)
-                share=page.locator('[data-sc-share]').first
+                share=page.locator('[data-sc-share="page"]')
                 assert share.count()==1
                 share.click()
                 dlg=page.locator('.sc-share-dialog')
