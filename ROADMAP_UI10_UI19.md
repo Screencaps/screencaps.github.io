@@ -7,3 +7,6 @@ UI10: зимняя палитра на обычных страницах, нов
 Каждое улучшение: отдельная ветка, тесты, проверка UI08/UI09, разрешение на merge, проверка действующего сайта. Базу, привязки и V7.4 не менять. PUBLISH не запускать. Токен только в существующем секрете.
 
 Поправка UI10: нейтральная графитовая основа вместо зелёной, праздничные детали только в витрине. Восстановлен генератор christmas-data.json. Подтверждённые записи листа «Коллекции» зафиксированы снимком на 13.12.2026 (241 ID, без описаний и источников); при дальнейших изменениях листа требуется обновить снимок. Дополнительно — фильмы/мультфильмы и спецвыпуски по явным праздничным названиям. Не добавлять отклонённые или непроверенные серии; проверять родительский ID и существование целевого файла. База не изменяется.
+
+
+UI10 cinematic winter: snowy navy palette, existing chosen banner in the Christmas collection (assets/sc-christmas-banner.webp, 1600×800 WebP), without old illustrated tree, unobtrusive optional snow, responsive full image and accessible heading. Upload the asset to the review branch to trigger checks; do not merge without verified results. The artwork contains recognizable fictional characters/likenesses: third-party rights are not verified; no claim of clearance. Collection data unchanged.

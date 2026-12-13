@@ -1,24 +1,24 @@
-/* SCREENCAPS — neutral dark palette; festive details only. */
-html{color-scheme:dark;--sc-winter-gold:#b9c9e6;--sc-winter-text:#e9edf5;--sc-winter-muted:#a5aec0;--sc-winter-line:#303542;--sc-winter-panel:#191d26}
-body{background:#101218;color:var(--sc-winter-text)}
-header{background:#151820;border-color:var(--sc-winter-line)}
-header .brand,header .brand span{color:#d8e2f5}
-header .topnav.sc-primary,header .sc-utility{color:#cbd5e6;border-color:var(--sc-winter-line)}
-header .sc-utility button{background:#202530;border-color:#363e50;color:#dbe4f3}
-h2,h3{color:#e9edf5}
+/* SCREENCAPS — snow-blue cinematic winter palette. */
+html{color-scheme:dark;--sc-winter-gold:#8EC5FF;--sc-winter-text:#EAF2FF;--sc-winter-muted:#AFC0D6;--sc-winter-line:#334155;--sc-winter-panel:#1A2332}
+body{background:#0F1722;color:var(--sc-winter-text)}
+header{background:#111C2B;border-color:var(--sc-winter-line)}
+header .brand{color:#EAF2FF}header .brand span{color:#8EC5FF}
+header .topnav.sc-primary,header .sc-utility{color:#B9D8F7;border-color:var(--sc-winter-line)}
+header .sc-utility button{background:#202D40;border-color:#334155;color:#EAF2FF}
+h2,h3{color:#EAF2FF}
 p,small,footer{color:var(--sc-winter-muted)}
-a{color:#b9c9e6}
+a{color:#8EC5FF}
 .panel,.movie,.episode-card,.sc-numbers,.sc-number{background:var(--sc-winter-panel);border-color:var(--sc-winter-line)}
-.sc-number strong{color:#b9c9e6}
-button,input,select{background:#202530;border-color:#363e50;color:var(--sc-winter-text)}
-button.active,button:hover{background:#344664;border-color:#91a9cf}
+.sc-number strong{color:#8EC5FF}
+button,input,select{background:#202D40;border-color:#334155;color:var(--sc-winter-text)}
+button.active,button:hover{background:#29496D;border-color:#8EC5FF}
 #cards .movie{color:var(--sc-winter-text);border-color:var(--sc-winter-line);min-width:0}
-#cards .movie:hover,.episode-card:hover{border-color:#b9c9e6}
-#cards .poster{background:#202530}
-a.vk{background:#344664;color:#e9edf5;border-color:#647a9d}
+#cards .movie:hover,.episode-card:hover{border-color:#8EC5FF}
+#cards .poster{background:#202D40}
+a.vk{background:#29496D;color:#EAF2FF;border-color:#5578A0}
 details,footer{border-color:var(--sc-winter-line)}
-#sc-consent{background:#191d26!important;color:#e9edf5!important;border-color:#363e50!important}
-:focus-visible{outline:2px solid #b9c9e6;outline-offset:3px}
+#sc-consent{background:#1A2332!important;color:#EAF2FF!important;border-color:#334155!important}
+:focus-visible{outline:2px solid #8EC5FF;outline-offset:3px}
 #cards{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
 #cards .movie .info{overflow-wrap:anywhere}
 @media(max-width:500px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#cards .movie .info{padding:10px}#cards .movie .info strong{font-size:15px}}

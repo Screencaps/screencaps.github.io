@@ -50,6 +50,7 @@ def main():
                     page.on('pageerror',lambda e:errors.append(type(e).__name__))
                     start=time.monotonic()
                     page.goto(origin+'/',wait_until='domcontentloaded',timeout=120000)
+                    assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(15, 23, 34)'
                     page.wait_for_function("typeof loading!=='undefined' && !loading && scSnapshotActive && !!document.querySelector('#cards .movie')",timeout=120000)
                     timings[enabled].append(round((time.monotonic()-start)*1000))
                     states.append(page.evaluate("""()=>({works:data.map(x=>[x.id,x.title,x.type]),cards:[...document.querySelectorAll('#cards .movie')].map(a=>a.getAttribute('href')),count:document.querySelector('#count').innerText,stats:document.querySelector('#sc-numbers-grid').innerText})"""))
@@ -94,6 +95,12 @@ def main():
                         assert page.locator('link[href="/assets/sc-winter.css"]').count()==1
                         print('UI10 winter, mobile, exact update cards, rank, search and card navigation PASS',flush=True)
                         page.goto(origin+'/christmas.html',wait_until='domcontentloaded')
+                        assert page.locator('.tree').count()==0
+                        banner=page.locator('.sc-christmas-banner')
+                        assert banner.count()==1
+                        page.wait_for_function("im=>im.complete && im.naturalWidth===1600 && im.naturalHeight===800",arg=banner.element_handle(),timeout=30000)
+                        assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(15, 23, 34)'
+                        print('CHRISTMAS CINEMATIC BANNER and snow-blue palette PASS',flush=True)
                         page.wait_for_function("document.querySelector('#total').textContent!=='—' && document.querySelectorAll('#items .item').length>0",timeout=30000)
                         assert int(page.locator('#total').inner_text())==len(records)
                         assert page.locator('#items .item').count()==len(records)
