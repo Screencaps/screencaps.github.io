@@ -16,3 +16,6 @@ UI11 review: canonical work pages only. Responsive poster/metadata overview, rea
 
 
 UI12 review: seasonal progress derived from the existing displayed episode statuses (merged ranges counted as logical episodes, bonuses included as in the original total). Native collapsible seasons, local jump links, clearer statuses, responsive episode grid and episode navigation. Special releases remain separate; no source changes. Exact restoration, unchanged redirects and unrelated files, all UI08–UI11 regressions and browser tests required before merge.
+
+
+UI13 review: up to six same-category related works using normalized genres/directors, country, year proximity and a small bonus for available frames. At least one shared genre or director required. No duplicate identities or self-links, no new metadata requests; use existing poster sources, lazy loading, hide empty shelves. Canonical work pages only, previous HTML exactly recoverable. Full UI08–UI12 regression, scope and browser checks before merge.
