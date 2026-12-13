@@ -1,0 +1,28 @@
+[
+  {
+    "slug": "christmas",
+    "title": "Новый год и Рождество",
+    "kind": "Праздничная коллекция",
+    "description": "Любимые праздничные фильмы, мультфильмы, рождественские эпизоды сериалов и специальные выпуски.",
+    "href": "/christmas.html",
+    "cover": "/assets/sc-christmas-banner.webp",
+    "theme": "winter",
+    "counter": {
+      "type": "json_records",
+      "source": "christmas-data.json"
+    }
+  },
+  {
+    "slug": "panem",
+    "title": "Голодные игры",
+    "kind": "Киновселенная",
+    "description": "Добро пожаловать в Панем. Все фильмы легендарной кинофраншизы в одной коллекции.",
+    "href": "/hunger-games.html",
+    "cover": "/assets/hunger-games/banner.png",
+    "theme": "panem",
+    "counter": {
+      "type": "linked_cards",
+      "source": "hunger-games.html"
+    }
+  }
+]
