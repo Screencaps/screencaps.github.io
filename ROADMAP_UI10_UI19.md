@@ -31,3 +31,6 @@ UI16 review: home-only adaptive disclosure panel, native checkbox genre choices 
 
 
 UI17 review: private (noindex, no sitemap) /library.html, shared existing sc_favorites_v1 and sc_history_v1 keys and separate sc_library_v2 watch/group storage; old pages and links unchanged. Local browser only, no registration or network transfer. JSON v2 export/import with 2 MB limit, validation, confirmation and merge by canonical IDs and collection name; preserve unavailable IDs, reject invalid input before writes and attempt rollback if storage fails. New watch/group actions on work and episode details. Full UI08–UI16 regression and live validation required.
+
+
+UI18 review: shared menu on canonical works, episodes, collections, updates and home; no private library URLs; clean HTTPS links, explicit external-service actions, native share when available, clipboard/manual fallback, local QR Model 2 (reference-tested). Preserve existing title/description and real poster URLs, use branded fallback and local 1200×630 themed JPEG collection previews. Preserve body bytes, redirects and data. Full UI08–UI17 regression and live validation required.
