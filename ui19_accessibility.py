@@ -11,6 +11,13 @@ CSS=""".sc-skip{position:fixed;left:12px;top:12px;z-index:10001;padding:12px 16p
 :where(a,button,input,select,textarea,summary):focus-visible{outline:2px solid #8EC5FF;outline-offset:3px}
 html[data-sc-theme="panem"] :where(a,button,input,select,textarea,summary):focus-visible{outline-color:#EFB866}
 #sc-main-content:focus{outline:none}
+/* Long Russian headings and action labels must reflow inside narrow support panels. */
+@media(max-width:600px){
+ main .panel{min-width:0;max-width:100%}
+ main .panel :where(h1,h2,h3){overflow-wrap:anywhere;min-width:0;max-width:100%}
+ main .panel :where(a.btn,button,.actions){box-sizing:border-box;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ main .panel :where(a.btn,button){text-align:center;justify-content:center}
+}
 @media(prefers-reduced-motion:reduce){.sc-skip{transition:none}}
 """
 def targets(root):
