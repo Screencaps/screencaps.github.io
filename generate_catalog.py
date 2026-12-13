@@ -537,6 +537,8 @@ def build(sheets, template):
     apply_detail(OUT, rows)
     from ui12_episodes import apply_episodes
     apply_episodes(OUT, rows)
+    from ui13_related import apply_related
+    apply_related(OUT, rows, original_sheets, special_groups, material_ready, vk_urls, poster_for)
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
