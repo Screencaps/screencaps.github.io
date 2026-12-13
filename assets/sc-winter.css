@@ -1,0 +1,25 @@
+/* SCREENCAPS — winter 2026. No animation, external images or runtime dependency. */
+html{color-scheme:dark;--sc-winter-gold:#efd39a;--sc-winter-text:#f3f5ef;--sc-winter-muted:#b8c8c0;--sc-winter-line:#3f5b50;--sc-winter-panel:#172b25}
+body{background:radial-gradient(ellipse at 75% 0,#223e35 0,transparent 42%),#101c1b;color:var(--sc-winter-text)}
+header{background:#132822;border-color:var(--sc-winter-line)}
+header .brand,header .brand span{color:var(--sc-winter-gold)}
+header .topnav.sc-primary,header .sc-utility{color:var(--sc-winter-gold);border-color:var(--sc-winter-line)}
+header .sc-utility button{background:#223c31;border-color:var(--sc-winter-line);color:var(--sc-winter-gold)}
+h2,h3{color:#f2dfb6}
+p,small,footer{color:var(--sc-winter-muted)}
+a{color:var(--sc-winter-gold)}
+.panel,.movie,.episode-card,.sc-numbers,.sc-number{background:var(--sc-winter-panel);border-color:var(--sc-winter-line)}
+.sc-number strong{color:var(--sc-winter-gold)}
+button,input,select{background:#21392f;border-color:#587365;color:var(--sc-winter-text)}
+button.active,button:hover{background:#375e49;border-color:#a2b99c}
+#cards .movie{color:var(--sc-winter-text);border-color:var(--sc-winter-line)}
+#cards .movie:hover,.episode-card:hover{border-color:var(--sc-winter-gold)}
+#cards .poster{background:#20382e}
+a.vk{background:#315c45;color:#fff4de;border-color:#65876f}
+details,footer{border-color:var(--sc-winter-line)}
+#sc-consent{background:#172b25!important;color:#f3f5ef!important;border-color:var(--sc-winter-line)!important}
+:focus-visible{outline:2px solid #efd39a;outline-offset:3px}
+#cards{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}
+#cards .movie{min-width:0}
+#cards .movie .info{overflow-wrap:anywhere}
+@media(max-width:500px){#cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#cards .movie .info{padding:10px}#cards .movie .info strong{font-size:15px}}
