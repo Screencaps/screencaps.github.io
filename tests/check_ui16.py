@@ -91,9 +91,20 @@ def main():
             page.wait_for_url(origin+href+'?scBack=*',timeout=60000)
             back=page.locator('[data-sc-back]')
             assert 'scReturn=' in back.get_attribute('href')
-            back.click()
-            page.wait_for_function('scSnapshotActive && !loading && !restoring',timeout=120000)
+            # The detail document has no catalogue globals. Wait for navigation
+            # before evaluating them, then guard against an incompletely parsed home.
+            token=urlsplit(page.url).query.split('scBack=',1)[1]
+            saved=page.evaluate("token=>JSON.parse(sessionStorage.getItem('scCatalogV1:'+token)||'null')",token)
+            assert saved and saved['readyOnly'] and saved['filterOpen'] is False
+            with page.expect_navigation(wait_until='domcontentloaded',timeout=60000) as navigation:
+                back.click()
+            assert navigation.value is not None and navigation.value.status==200
+            assert urlsplit(page.url).path=='/'
+            page.wait_for_function("typeof scSnapshotActive!=='undefined' && typeof loading!=='undefined' && typeof restoring!=='undefined' && scSnapshotActive && !loading && !restoring",timeout=120000)
             returned=page.evaluate('catalogState()')
+            assert returned['filterOpen']==saved['filterOpen']
+            assert abs(returned['scroll']-saved['scroll'])<=2,(returned['scroll'],saved['scroll'])
+            print('UI16 RETURN PASS: saved token, home navigation, restored scroll and panel state',flush=True)
             for k in ('category','letter','page','search','from','to','country','genres','sort','readyOnly'):
                 assert state[k]==returned[k],k
             assert returned['filterOpen'] is False
