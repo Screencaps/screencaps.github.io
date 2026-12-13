@@ -310,7 +310,7 @@
     "description": "Экранизации комиксов DC в кино, сериалах и анимации.",
     "accent": "#8EC5FF",
     "bg": "#142B46",
-    "motif": "shield",
+    "motif": "lightning",
     "members": [
       [
         "F00069",
@@ -955,7 +955,7 @@
     "description": "Истории, в которых вампиры занимают центральное место.",
     "accent": "#F69BAE",
     "bg": "#3B152A",
-    "motif": "moon",
+    "motif": "fangs",
     "members": [
       [
         "F00067",
