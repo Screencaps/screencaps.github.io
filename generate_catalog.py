@@ -303,6 +303,8 @@ LIBRARY_STYLE = '<style>.sc-card-wrap{position:relative;min-width:0;display:flex
 LIBRARY_TAG = LIBRARY_STYLE + '<script src="/sc-library.js"></script>'
 
 def build(sheets, template):
+    from ui10_home import winter_theme, winter_pages, apply_home
+    template=winter_theme(template)
     head=template.split('</head>',1)[0]+LIBRARY_TAG
     if 'scTrackView' not in head: raise ValueError('Не найден код аналитики в исходном index.html')
     banner=template[template.index('<div id="sc-consent"'):].split('</body>',1)[0]
@@ -330,6 +332,7 @@ def build(sheets, template):
             shutil.copy2(p,OUT/p.name)
     if (ROOT/'assets').is_dir():
         shutil.copytree(ROOT/'assets', OUT/'assets', dirs_exist_ok=True)
+    winter_pages(OUT)
     # Add team navigation to existing standalone pages when their navigation is present.
     for page_path in OUT.glob('*.html'):
         if page_path.name in {'index.html', 'team.html'}:
@@ -526,6 +529,7 @@ def build(sheets, template):
     apply_speed(OUT, rows, original_sheets, episode_pages, vk_urls)
     from ui09_popularity import apply_popularity
     apply_popularity(OUT, rows, original_sheets, episode_pages, transferred, poster_for)
+    apply_home(OUT, rows, original_sheets, episode_pages, updates, poster_for)
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
