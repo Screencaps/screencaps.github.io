@@ -34,3 +34,6 @@ UI17 review: private (noindex, no sitemap) /library.html, shared existing sc_fav
 
 
 UI18 review: shared menu on canonical works, episodes, collections, updates and home; no private library URLs; clean HTTPS links, explicit external-service actions, native share when available, clipboard/manual fallback, local QR Model 2 (reference-tested). Preserve existing title/description and real poster URLs, use branded fallback and local 1200×630 themed JPEG collection previews. Preserve body bytes, redirects and data. Full UI08–UI17 regression and live validation required.
+
+
+UI19 review: audit generated HTML and references, accessibility, privacy, canonical and sitemap, all UI08–UI18 browser regressions, local performance budgets, and report artifacts. Fix legacy share links and placement, add keyboard skip navigation. Static audit runs before every Pages deployment; critical failures stop upload. See QUALITY_UI19.md. No source-sheet mutations or PUBLISH. Final closure requires successful review and public-site verification.
