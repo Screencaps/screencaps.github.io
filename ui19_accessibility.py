@@ -21,7 +21,7 @@ html[data-sc-theme="panem"] :where(a,button,input,select,textarea,summary):focus
 @media(prefers-reduced-motion:reduce){.sc-skip{transition:none}}
 """
 def targets(root):
-    return [*sorted(p for p in root.glob('*.html') if p.name in set(PAGES)|{'library.html','statistics.html'}),*sorted((root/'films').glob('*.html')),*sorted((root/'episodes').glob('*.html'))]
+    return [*sorted(p for p in root.glob('*.html') if p.name in set(PAGES)|{'library.html','statistics.html','orders.html'}),*sorted((root/'films').glob('*.html')),*sorted((root/'episodes').glob('*.html'))]
 
 def enhance(s,rel=''):
     if head(s.split('</head>',1)[0]).redirect:return s
