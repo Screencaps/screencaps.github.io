@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import ui18_share as u
 import check_ui17 as prior
 from test_ui09_browser import serve
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 def digest(data):return hashlib.sha256(data).digest()
 def main():
@@ -88,7 +88,7 @@ def main():
                     box=dlg.bounding_box();assert box['width']<=width and box['x']>=0,width
                     assert dlg.evaluate('e=>e.scrollWidth<=e.clientWidth+1'),width
                 page.keyboard.press('Escape');assert not dlg.is_visible()
-                assert share.is_focused()
+                expect(share).to_be_focused()
             # Special releases are inline anchor targets, not invented episode pages.
             special=next((p for p in originals if p.parent==root/'films' and 'class="episode-card" id="' in p.read_text(encoding='utf-8')),None)
             if special:
