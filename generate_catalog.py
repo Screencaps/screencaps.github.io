@@ -551,6 +551,8 @@ def build(sheets, template):
     apply_share(OUT, (ROOT/'ui18_share.js').read_text(encoding='utf-8'), (ROOT/'ui18_qr.js').read_text(encoding='utf-8'))
     from ui19_accessibility import apply_accessibility
     apply_accessibility(OUT)
+    from ui20_search import apply_search
+    apply_search(OUT, rows, (ROOT/'ui20_search.js').read_text(encoding='utf-8'))
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
