@@ -22,4 +22,8 @@ jobs:
           python-version: '3.12'
       - run: python -m py_compile generate_catalog.py ui09_popularity.py tests/test_ui09.py
       - run: python tests/test_ui09.py
+      - name: Validate authenticated Metrica report (read only)
+        env:
+          SC_METRIKA_READ_TOKEN: ${{ secrets.SC_METRIKA_READ_TOKEN }}
+        run: python tests/check_metrika_ui09.py
       - run: git diff --exit-code

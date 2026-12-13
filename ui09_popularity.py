@@ -28,7 +28,7 @@ def get_report(token,start,end):
     result=[]
     while True:
         params={'ids':COUNTER,'metrics':'ym:pv:pageviews','dimensions':'ym:pv:URL',
-                'date1':start.isoformat(),'date2':end.isoformat(),'accuracy':'full',
+                'date1':start.isoformat(),'date2':end.isoformat(),'accuracy':'full','timezone':'+03:00',
                 'filters':"ym:pv:URLDomain=='screencaps.github.io' AND ym:s:isRobot=='No'",
                 'sort':'-ym:pv:pageviews,ym:pv:URL','limit':LIMIT,'offset':offset}
         req=urllib.request.Request(API+'?'+urlencode(params),headers={'Authorization':'OAuth '+token,'Accept':'application/json'})
