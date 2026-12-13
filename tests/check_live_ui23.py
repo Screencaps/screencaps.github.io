@@ -1,5 +1,6 @@
 """Read-only public-site UI09 measurements after deployment. No writes or deploys."""
 import json
+import hashlib
 import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -39,6 +40,32 @@ def get(path):
             print('LIVE NETWORK ERROR:',path,type(e).__name__,'attempt',attempt+1,flush=True)
             if attempt==len(delays):raise
             time.sleep(delays[attempt])
+
+def current_snapshot():
+    """Read a fresh HTML/index pair, retry only a version transition, never hide a missing current index."""
+    for attempt in range(6):
+        home,ms=get('/?sc-audit='+str(time.time_ns()))
+        path=re.search(rb'const scFastPath="(/assets/catalog-index-[a-f0-9]{20}\.json)"',home)
+        assert path,'Snapshot URL missing'
+        snapshot_path=path.group(1).decode()
+        try:
+            raw,_=get(snapshot_path)
+        except urllib.error.HTTPError as e:
+            if e.code!=404 or attempt==5:raise
+            e.close()
+            print('LIVE SNAPSHOT RECHECK: index 404; re-read current home',snapshot_path,flush=True)
+            time.sleep(3*(attempt+1))
+            continue
+        assert hashlib.sha256(raw).hexdigest()[:20]==snapshot_path.rsplit('-',1)[1][:-5],'Snapshot digest mismatch'
+        latest,_=get('/?sc-audit='+str(time.time_ns()))
+        if path.group(1) not in latest:
+            print('LIVE SNAPSHOT RECHECK: deployment changed during read',flush=True)
+            if attempt==5:raise AssertionError('Unstable deployed snapshot')
+            time.sleep(3*(attempt+1))
+            continue
+        if attempt:print('LIVE SNAPSHOT RECOVERED:',snapshot_path,flush=True)
+        return latest,ms,snapshot_path,raw,json.loads(raw)
+    raise AssertionError('Current snapshot unavailable')
 
 def parts(s):return [v.strip().lower() for v in re.split(r'[,;]+',s or '') if v.strip()]
 
@@ -114,11 +141,7 @@ def main():
     assert all(r.get('title') and r.get('category') for r in records)
     print('LIVE CHRISTMAS DATA count:',len(records),flush=True)
     print('LIVE UI10 separate collections PASS',flush=True)
-    path=re.search(rb'const scFastPath="(/assets/catalog-index-[a-f0-9]+\.json)"',home)
-    assert path,'Snapshot URL missing'
-    snapshot_path=path.group(1).decode()
-    raw,_=get(snapshot_path)
-    manifest=json.loads(raw)
+    home,ms,snapshot_path,raw,manifest=current_snapshot()
     assert manifest['schema']==1 and len(manifest['works'])>100
     print('LIVE HTML bytes:',len(home),'snapshot bytes:',len(raw),'works:',len(manifest['works']),'generatedAt:',manifest['generatedAt'],flush=True)
     sm,_=get('/sitemap.xml')
@@ -1209,11 +1232,7 @@ def check_subscriptions():
     print('UI22 LIVE PASS',flush=True)
 
 def check_themes():
-    home,_=get('/')
-    path=re.search(rb'const scFastPath="(/assets/catalog-index-[a-f0-9]+\.json)"',home)
-    assert path
-    raw,_=get(path.group(1).decode())
-    manifest=json.loads(raw)
+    home,_,snapshot_path,raw,manifest=current_snapshot()
     rows=[(f['type'],{'ID':f['id'],'Русское название':f['title'],'Оригинальное название':f.get('original',''),'Год выпуска':f.get('year','')}) for f in manifest['works']]
     registry=json.loads((Path(__file__).resolve().parents[1]/'ui23-collections.json').read_text(encoding='utf-8'))
     cards=u.resolve(rows,registry)
