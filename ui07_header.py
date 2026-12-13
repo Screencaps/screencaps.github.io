@@ -41,6 +41,30 @@ html[data-sc-theme="panem"] header .topnav.sc-primary{margin-left:0;gap:8px 18px
  header .sc-vk-logo svg{width:38px}
  header .sc-utility button{padding:8px 10px}
 }
+
+/* Winter palette: ordinary pages only. Preserve the Panem collection. */
+html:not([data-sc-theme="panem"]) header .topnav.sc-primary,
+html:not([data-sc-theme="panem"]) header .sc-utility{color:#AFC0D6;gap:6px 12px}
+html:not([data-sc-theme="panem"]) header .sc-primary a,
+html:not([data-sc-theme="panem"]) header .sc-utility a{border-radius:8px;padding:6px 9px;gap:5px}
+html:not([data-sc-theme="panem"]) header .sc-primary a.sc-vk-logo{color:#8EC5FF;flex:0 0 48px;width:48px;height:44px;margin-right:2px;padding:4px 7px;justify-content:center}
+html:not([data-sc-theme="panem"]) header .sc-vk-logo svg{width:34px}
+html:not([data-sc-theme="panem"]) header .sc-utility{border-top:1px solid #334155;padding-top:8px}
+html:not([data-sc-theme="panem"]) header .sc-primary a[aria-current="page"],
+html:not([data-sc-theme="panem"]) header .sc-utility a[aria-current="page"]{color:#EAF2FF;background:#223650;text-decoration:none;box-shadow:inset 0 -2px #8EC5FF}
+html:not([data-sc-theme="panem"]) header .sc-primary a:hover,
+html:not([data-sc-theme="panem"]) header .sc-utility a:hover{color:#EAF2FF;background:#202D40}
+html:not([data-sc-theme="panem"]) header .sc-utility button{background:#202D40;border:1px solid #334155;color:#EAF2FF;border-radius:8px}
+html:not([data-sc-theme="panem"]) header .sc-utility button:hover{background:#29496D;border-color:#8EC5FF}
+html:not([data-sc-theme="panem"]) header .sc-utility a::before,
+html:not([data-sc-theme="panem"]) header .sc-utility button::before{color:#8EC5FF;font-size:19px}
+html:not([data-sc-theme="panem"]) header .sc-primary a:focus-visible,
+html:not([data-sc-theme="panem"]) header .sc-utility a:focus-visible,
+html:not([data-sc-theme="panem"]) header .sc-utility button:focus-visible{outline:2px solid #8EC5FF}
+@media(max-width:600px){
+ html:not([data-sc-theme="panem"]) header .topnav.sc-primary,html:not([data-sc-theme="panem"]) header .sc-utility{gap:4px 5px}
+ html:not([data-sc-theme="panem"]) header .sc-primary a,html:not([data-sc-theme="panem"]) header .sc-utility a{padding:5px 7px}
+}
 """
 class NavLinks(HTMLParser):
     def __init__(self,s):

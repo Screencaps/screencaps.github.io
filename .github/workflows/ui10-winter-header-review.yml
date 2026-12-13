@@ -1,0 +1,23 @@
+name: Winter header palette review (no deploy)
+on:
+  push:
+    branches:
+      - ui10-winter-header-review
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m py_compile ui07_header.py tests/check_winter_header.py
+      - run: python -m pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/check_winter_header.py
+      - run: git diff --exit-code
