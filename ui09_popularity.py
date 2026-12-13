@@ -30,7 +30,7 @@ def get_report(token,start,end):
         params={'ids':COUNTER,'metrics':'ym:pv:pageviews','dimensions':'ym:pv:URL',
                 'date1':start.isoformat(),'date2':end.isoformat(),'accuracy':'full','timezone':'+03:00',
                 'filters':"ym:pv:URLDomain=='screencaps.github.io' AND ym:s:isRobot=='No'",
-                'sort':'-ym:pv:pageviews,ym:pv:URL','limit':LIMIT,'offset':offset}
+                'sort':'-ym:pv:pageviews,ym:pv:URL','limit':LIMIT,'offset':offset,'include_undefined':'true'}
         req=urllib.request.Request(API+'?'+urlencode(params),headers={'Authorization':'OAuth '+token,'Accept':'application/json'})
         # Do not log request/response contents, tokens, or raw visitor URLs.
         with urllib.request.urlopen(req,timeout=20) as r:
@@ -41,6 +41,9 @@ def get_report(token,start,end):
             info['dates_match']=payload.get('query',{}).get('date1')==start.isoformat() and payload.get('query',{}).get('date2')==end.isoformat()
             info['totals']=payload['totals'] if isinstance(payload.get('totals'),list) and all(type(v) in (int,float) for v in payload['totals']) else None
             info['offset']=offset
+            info['contains_sensitive_data']=payload.get('contains_sensitive_data') is True
+            info['row_sum']=sum(r['metrics'][0] for r in payload.get('data',[]) if isinstance(r.get('metrics'),list) and len(r['metrics'])==1 and type(r['metrics'][0]) in (int,float))
+            info['undefined_rows']=sum(1 for r in payload.get('data',[]) if isinstance(r.get('dimensions'),list) and len(r['dimensions'])==1 and isinstance(r['dimensions'][0],dict) and not r['dimensions'][0].get('name'))
             print('METRIKA SAFE STRUCTURE:',json.dumps(info),flush=True)
         if payload.get('sampled') is not False or payload.get('sample_share',1)!=1:
             raise ValueError('Sampled report')
@@ -64,6 +67,7 @@ def get_report(token,start,end):
             vals=r['metrics']
             if len(dims)!=1 or len(vals)!=1:raise ValueError('Unexpected row')
             url=dims[0].get('name')
+            if url is None:url=''  # Undefined address is counted in totals, never ranked.
             value=vals[0]
             if not isinstance(url,str) or url in seen or type(value) not in (int,float) or not 0<=value<=9007199254740991 or int(value)!=value:
                 raise ValueError('Invalid or duplicate row')
