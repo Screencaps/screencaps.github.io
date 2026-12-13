@@ -4,6 +4,7 @@ on:
     branches:
       - ui19-quality-review
       - ui20-search-review
+      - ui21-calendar-review
   pull_request:
     branches:
       - main
@@ -21,10 +22,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow playwright qrcode
-      - run: node --check ui18_qr.js && node --check ui18_share.js && node --check ui17_library.js && node --check ui20_search.js
-      - run: python -m py_compile generate_catalog.py ui19_accessibility.py ui19_audit.py tests/test_ui19.py tests/check_ui19.py ui20_search.py tests/test_ui20.py tests/check_ui20.py
+      - run: node --check ui18_qr.js && node --check ui18_share.js && node --check ui17_library.js && node --check ui20_search.js && node --check ui21_calendar.js
+      - run: python -m py_compile generate_catalog.py ui19_accessibility.py ui19_audit.py tests/test_ui19.py tests/check_ui19.py ui20_search.py tests/test_ui20.py tests/check_ui20.py ui21_calendar.py tests/test_ui21.py tests/check_ui21.py
       - run: |
-          for n in 09 10 11 12 13 14 15 16 17 18 19 20; do
+          for n in 09 10 11 12 13 14 15 16 17 18 19 20 21; do
             python "tests/test_ui${n}.py" || exit 1
           done
   full:
@@ -45,7 +46,7 @@ jobs:
       - name: Full read-only catalog and browser regression
         env:
           SC_METRIKA_READ_TOKEN: ${{ secrets.SC_METRIKA_READ_TOKEN }}
-        run: python tests/check_ui20.py
+        run: python tests/check_ui21.py
       - name: Retain audit report
         if: always()
         uses: actions/upload-artifact@v4
