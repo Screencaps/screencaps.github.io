@@ -529,6 +529,9 @@ def build(sheets, template):
     apply_speed(OUT, rows, original_sheets, episode_pages, vk_urls)
     from ui09_popularity import apply_popularity
     apply_popularity(OUT, rows, original_sheets, episode_pages, transferred, poster_for)
+    from ui10_christmas import build_christmas
+    approvals=json.loads((ROOT/'christmas-approved.json').read_text(encoding='utf-8'))
+    build_christmas(OUT, rows, original_sheets, episode_pages, combined_labels, special_groups, transferred, poster_for, material_ready, approvals)
     apply_home(OUT, rows, original_sheets, episode_pages, updates, poster_for)
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))

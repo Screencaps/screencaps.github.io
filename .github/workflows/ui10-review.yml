@@ -4,13 +4,14 @@ on:
   push:
     branches:
       - ui10-home-review
+      - ui10-winter-fix-review
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    if: github.ref == 'refs/heads/ui10-home-review'
+    if: github.ref == 'refs/heads/ui10-home-review' || github.ref == 'refs/heads/ui10-winter-fix-review'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -20,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m py_compile generate_catalog.py ui10_home.py tests/test_ui10.py tests/check_ui10.py
+      - run: python -m py_compile generate_catalog.py ui10_home.py ui10_christmas.py tests/test_ui10.py tests/check_ui10.py
       - run: python tests/test_ui10.py
       - run: python tests/test_ui09.py
       - run: python -m pip install Pillow playwright
