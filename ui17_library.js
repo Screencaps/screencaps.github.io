@@ -29,9 +29,10 @@ function libRead(){
  try{if(!libFailure){const raw=localStorage.getItem(libKey);if(raw)libMemory=libValidate(JSON.parse(raw));else libMemory={watch:[],groups:[]};}}catch{libFailure=true}
  return libMemory;
 }
-function libStatus(s){const el=document.getElementById('sc-lib-status');if(el)el.textContent=s}
+function libStatus(s){const el=document.getElementById('sc-lib-status');if(el)el.textContent=s;else if(s.startsWith('Не удалось'))alert(s)}
 function libWrite(x){
- x=libValidate(x);
+ if(libFailure){libStatus('Не удалось сохранить: сначала восстановите доступ к хранилищу.');return false}
+ try{x=libValidate(x)}catch(e){libStatus('Не удалось сохранить: '+e.message);return false}
  try{localStorage.setItem(libKey,JSON.stringify(x));libFailure=false;libMemory=x;}
  catch{libStatus('Не удалось сохранить: хранилище недоступно или переполнено.');return false}
  libRefresh();return true;
@@ -43,17 +44,17 @@ function libToggleWatch(id){
  libWrite({...x,watch:has?x.watch.filter(r=>r.id!==id):libMerge(x.watch,[{id,at:Date.now()}])});
 }
 function libBtn(label,fn,cls){const b=node('button',label,cls);b.type='button';b.onclick=fn;return b}
-function libWatchButton(id){
- const b=libBtn('Посмотреть позже',()=>libToggleWatch(id),'sc-lib-watch');b.dataset.scWatch=id;libPaintWatch(b);return b;
+function libWatchButton(id,watch){
+ const b=libBtn('Посмотреть позже',()=>libToggleWatch(id),'sc-lib-watch');b.dataset.scWatch=id;libPaintWatch(b,watch);return b;
 }
-function libPaintWatch(b){
- const on=libRead().watch.some(x=>x.id===b.dataset.scWatch);
+function libPaintWatch(b,watch){
+ const on=(watch||new Set(libRead().watch.map(x=>x.id))).has(b.dataset.scWatch);
  b.textContent=on?'✓ В списке «Позже»':'Посмотреть позже';b.setAttribute('aria-pressed',String(on));
 }
-function libChooseGroup(id){
+function libChooseGroup(id,groups){
  const wrap=node('div',undefined,'sc-lib-choose'),select=node('select');select.setAttribute('aria-label','Выберите личную подборку');
  select.append(new Option('Выберите подборку',''));
- for(const g of libRead().groups)select.append(new Option(g.name,g.name));
+ for(const g of (groups||libRead().groups))select.append(new Option(g.name,g.name));
  const add=libBtn('В подборку',()=>{
   if(!select.value)return;
   const x=libRead(),groups=x.groups.map(g=>g.name===select.value?{name:g.name,entries:libMerge(g.entries,[{id,at:Date.now()}])}:g);
@@ -71,10 +72,10 @@ const libOldDetail=window.scLibraryDetail;
 window.scLibraryDetail=function(box,id){
  libOldDetail(box,id);id=canonical(id);if(!byId.has(id)||box.querySelector('[data-sc-watch]'))return;
  const fav=box.querySelector('[data-sc-fav]');if(!fav)return;
- const wrap=node('div',undefined,'sc-lib-detail-actions');wrap.append(libWatchButton(id),libChooseGroup(id));fav.after(wrap);
+ const wrap=node('div',undefined,'sc-lib-detail-actions');wrap.style.cssText='display:flex;flex-wrap:wrap;gap:8px;align-items:start;max-width:100%;margin:8px 0';const choose=libChooseGroup(id);choose.style.cssText='display:flex;flex-wrap:wrap;gap:8px;max-width:100%;min-width:0';choose.querySelector('select').style.maxWidth='100%';wrap.append(libWatchButton(id),choose);fav.after(wrap);
 };
 function libRefresh(){
- document.querySelectorAll('[data-sc-watch]').forEach(libPaintWatch);
+ const watch=new Set(libRead().watch.map(x=>x.id));document.querySelectorAll('[data-sc-watch]').forEach(b=>libPaintWatch(b,watch));
  if(libPage)libRender();
 }
 function libNav(){
@@ -112,19 +113,20 @@ function libRender(){
  document.getElementById('sc-lib-count').textContent='Найдено: '+list.length;
  document.getElementById('sc-lib-missing').textContent=all.filter(r=>!byId.has(r.id)).length?'Недоступные записи сохранены в библиотеке и экспорте: '+all.filter(r=>!byId.has(r.id)).length:'';
  document.getElementById('sc-lib-empty').hidden=!!list.length;
- grid.replaceChildren();
+ grid.replaceChildren();const watch=new Set(x.watch.map(r=>r.id));
  for(const r of list){
   const a=node('a',undefined,'movie');a.href=r.href;
   const p=node('div',undefined,'poster'),im=node('img');im.alt='';im.loading='lazy';im.decoding='async';im.onerror=()=>{im.onerror=null;im.src='/assets/posters/placeholder.svg'};im.src=r.poster||'/assets/posters/placeholder.svg';p.append(im);
   const info=node('div',undefined,'info');info.append(node('strong',r.title),node('small',[r.year,r.category].filter(Boolean).join(' · ')));a.append(p,info);
-  const wrap=window.scLibraryCard(a,r.id);wrap.append(libWatchButton(r.id),libChooseGroup(r.id),libBtn('Удалить из списка',()=>libRemove(r.id),'sc-lib-remove'));grid.append(wrap);
+  const wrap=window.scLibraryCard(a,r.id);wrap.append(libWatchButton(r.id,watch),libChooseGroup(r.id,x.groups),libBtn('Удалить из списка',()=>libRemove(r.id),'sc-lib-remove'));grid.append(wrap);
  }
  sync();
  document.getElementById('sc-lib-storage').hidden=!libFailure&&!failed.size;
 }
 function libExport(){
  const x=libRead(),obj={format:'SCREENCAPS_LIBRARY',version:2,favorites:read('favorites'),history:read('history'),watch:x.watch,groups:x.groups};
- const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=node('a');
+ if(libFailure||failed.size){libStatus('Не удалось экспортировать: хранилище недоступно.');return}
+ const blob=new Blob([JSON.stringify(obj)],{type:'application/json'});if(blob.size>maxFile){libStatus('Файл превышает лимит 2 МБ. Уменьшите размер списков.');return}const url=URL.createObjectURL(blob),a=node('a');
  a.href=url;a.download='screencaps-library.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function libImport(raw){
@@ -132,10 +134,12 @@ function libImport(raw){
  const p=JSON.parse(raw);
  if(!p||p.format!=='SCREENCAPS_LIBRARY'||p.version!==2)throw Error('Неподдерживаемый формат файла');
  const imported=libValidate(p),fav=libEntries(p.favorites),hist=libEntries(p.history),x=libRead();
+ if(libFailure||failed.size)throw Error('Текущее хранилище недоступно');
+ const existing=k=>libEntries(JSON.parse(localStorage.getItem(keys[k])||'[]'));
  const groups=x.groups.map(g=>({name:g.name,entries:g.entries}));
  for(const g of imported.groups){const old=groups.find(a=>a.name===g.name);if(old)old.entries=libMerge(old.entries,g.entries);else groups.push(g)}
  const merged=libValidate({watch:libMerge(x.watch,imported.watch),groups});
- const updates=[[keys.favorites,JSON.stringify(libMerge(read('favorites'),fav))],[keys.history,JSON.stringify(libMerge(read('history'),hist))],[libKey,JSON.stringify(merged)]];
+ const updates=[[keys.favorites,JSON.stringify(libMerge(existing('favorites'),fav))],[keys.history,JSON.stringify(libMerge(existing('history'),hist))],[libKey,JSON.stringify(merged)]];
  if(!confirm('Объединить данные из файла с текущей библиотекой? Существующие записи сохранятся.'))return false;
  // Validate the entire payload before writing; roll back previous keys if storage rejects a write.
  const backup=updates.map(([k])=>[k,localStorage.getItem(k)]),written=[];
