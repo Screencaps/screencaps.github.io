@@ -15,6 +15,8 @@ MAIN=re.compile(r'(<main(?:\s[^>]*)?>).*?(</main>)',re.S)
 MOTIFS={
 'magic':'<path d="M320 40l22 88 88 22-88 22-22 88-22-88-88-22 88-22z"/><circle cx="320" cy="150" r="115" fill="none" stroke-width="2" opacity=".6"/>',
 'shield':'<path d="M320 34l100 37v80c0 65-52 101-100 130-48-29-100-65-100-130V71z" fill="none" stroke-width="9"/><path d="M320 76l-55 102h48l-10 65 71-109h-48z"/>',
+'lightning':'<path d="M350 36L228 181h83l-25 105 126-157h-86z"/><circle cx="320" cy="160" r="130" fill="none" stroke-width="3" opacity=".55"/>',
+'fangs':'<path d="M190 107q130-70 260 0l-25 42-40-14-23 111-42-80-42 80-23-111-40 14z"/><circle cx="320" cy="153" r="132" fill="none" stroke-width="2" opacity=".5"/>',
 'castle':'<path d="M190 250V123h50v-39h35v39h22V65l23-36 23 36v58h22V84h35v39h50v127z"/><path d="M307 250v-63a13 13 0 0 1 26 0v63" fill="#142137"/>',
 'moon':'<path d="M377 44a114 114 0 1 0 53 193A125 125 0 0 1 377 44z"/><path d="M190 245l30-24 30 24 30-36 40 36 45-24 35 24" fill="none" stroke-width="5"/>',
 'stars':'<path d="M320 40l29 66 72 8-54 49 15 71-62-36-62 36 15-71-54-49 72-8z"/><path d="M190 75v48m-24-24h48M455 175v44m-22-22h44" stroke-width="5"/>',
