@@ -113,12 +113,13 @@ def apply_episodes(root,rows):
     if root.name!='public' or not root.is_dir(): raise ValueError('UI12 expects public')
     asset=root/'assets/sc-seasons.css'
     if asset.exists(): raise ValueError('UI12 unexpected asset')
-    changes={}
+    changes=set()
     def add(path,old,new):
         if path.is_symlink() or not path.resolve().is_relative_to(root) or path in changes:
             raise ValueError('UI12 unsafe path')
         if restore(new)!=old: raise ValueError('UI12 original content changed: '+str(path))
-        changes[path]=new
+        path.write_text(new,encoding='utf-8')
+        changes.add(path)
     for cat,row in rows:
         if cat not in {'Сериалы','Дорамы','Мультсериалы'}: continue
         ident=row['ID']
@@ -133,5 +134,4 @@ def apply_episodes(root,rows):
         if '<nav class="episode-nav"' in old:
             add(path,old,enhance_episode(old))
     asset.write_text(CSS,encoding='utf-8')
-    for path,new in changes.items(): path.write_text(new,encoding='utf-8')
     print(f'UI12: {series} episodic works, {len(changes)-series} canonical episodes',flush=True)
