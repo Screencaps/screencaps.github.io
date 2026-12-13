@@ -45,6 +45,18 @@ jobs:
           SC_METRIKA_READ_TOKEN: ${{ secrets.SC_METRIKA_READ_TOKEN }}
         run: python generate_catalog.py
 
+      - name: UI19 quality gate (generated files only)
+        run: python ui19_audit.py public --report quality-reports/ui19-audit.json --strict
+
+      - name: Save quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui19-quality-report
+          path: quality-reports/ui19-audit.json
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Configure Pages
         uses: actions/configure-pages@v6
 
