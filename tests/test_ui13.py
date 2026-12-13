@@ -9,7 +9,7 @@ def row(ident,title,genres='',year='2020',country='США',director='',ready=Fal
 def vk(value):return [value] if str(value).startswith('https://vk.ru/') else []
 def ep_ready(ep):return ep.get('Статус')=='опубликовано' and bool(vk(ep.get('Альбом ВК','')) or vk(ep.get('Пост ВК','')))
 def records(rows,sheets=None,specials=None):return u.records(rows,sheets or {},specials or {},ep_ready,vk)
-BASE='<html><head></head><body><main><section id="detail"><article data-sc-work-card><h2>Название</h2>'+u.ANCHOR+'</body></html>'
+BASE='<html><head></head><body><main><section id="detail"><article data-sc-work-card><h2>Название</h2>'+u.ANCHOR+'<p class="panel"><a data-sc-ui04-report href="/report.html?page=%2Ffilms%2FF1.html">Сообщить об ошибке</a></p></main></body></html>'
 
 class TestUI13(unittest.TestCase):
     def test_rank_and_dedup(self):
@@ -55,6 +55,8 @@ class TestUI13(unittest.TestCase):
         self.assertNotIn('<script>',block)
         new=u.enhance(BASE,block)
         self.assertEqual(u.restore(new),BASE)
+        self.assertIn(u.END+'</section><p class="panel"><a data-sc-ui04-report',new)
+        self.assertEqual(new.count('data-sc-ui04-report'),1)
         self.assertEqual(u.enhance(BASE,''),BASE)
         with self.assertRaises(ValueError):u.enhance(new,block)
     def test_scope(self):
