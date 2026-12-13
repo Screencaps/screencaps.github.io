@@ -543,6 +543,8 @@ def build(sheets, template):
     apply_updates(OUT, rows, sheets['Серии'], episode_pages, updates, poster_for)
     from ui15_collections import apply_collections
     apply_collections(OUT, json.loads((ROOT/'collections-registry.json').read_text(encoding='utf-8')))
+    from ui16_filters import apply_filters
+    apply_filters(OUT, rows, original_sheets, special_groups, material_ready, vk_urls)
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
