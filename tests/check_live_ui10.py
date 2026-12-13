@@ -25,7 +25,9 @@ def main():
                 css,_=get('/assets/sc-winter.css')
                 data,_=get('/christmas-data.json')
                 records=json.loads(data)
-                if b'body{background:#101218;' in css and isinstance(records,list) and records:break
+                if b'body{background:#0F1722;' in css and isinstance(records,list) and records:
+                    winter,_=get('/christmas.html')
+                    if b'class="sc-christmas-banner"' in winter and b'/assets/sc-christmas-banner.webp' in winter:break
         except Exception as e:print('Waiting for deployment:',str(e),flush=True)
         time.sleep(10)
     else:raise AssertionError('UI10 not visible on public site')
@@ -36,6 +38,10 @@ def main():
     winter,_=get('/christmas.html')
     assert b'/assets/hunger-games/theme.css' in panem
     assert b'id="snow-toggle"' in winter
+    assert b'class="tree"' not in winter
+    banner_data,_=get('/assets/sc-christmas-banner.webp')
+    assert banner_data[:4]==b'RIFF' and banner_data[8:12]==b'WEBP' and len(banner_data)<350000
+    print('LIVE CHRISTMAS banner bytes:',len(banner_data),flush=True)
     assert len(records)==len({r['href'] for r in records})
     assert all(r.get('title') and r.get('category') for r in records)
     print('LIVE CHRISTMAS DATA count:',len(records),flush=True)
@@ -79,9 +85,11 @@ def main():
             if i==0:
                 refuse=page.locator('#sc-refuse')
                 if refuse.is_visible():refuse.click()
-                assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(16, 18, 24)'
-                assert page.locator('#sc-popularity').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(25, 29, 38)'
-                print('LIVE UI10 graphite colors PASS',flush=True)
+                assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(15, 23, 34)'
+                assert page.locator('#sc-popularity').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(26, 35, 50)'
+                assert page.locator('header .brand').first.evaluate("e=>getComputedStyle(e).color")=='rgb(234, 242, 255)'
+                assert page.locator('header .brand span').first.evaluate("e=>getComputedStyle(e).color")=='rgb(142, 197, 255)'
+                print('LIVE UI10 snow-blue colors PASS',flush=True)
                 showcase=page.locator('#sc-home')
                 assert showcase.count()==1
                 assert showcase.locator('#sc-winter-title').is_visible()
@@ -161,13 +169,22 @@ def main():
                 page.locator('#detail h2').wait_for()
                 assert page.locator('#detail h2').inner_text().strip()==target_title
                 assert page.locator('link[href="/assets/sc-winter.css"]').count()==1
-                assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(16, 18, 24)'
-                print('LIVE UI09 ranked work link HTTP 200 and UI10 graphite detail PASS',flush=True)
+                assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(15, 23, 34)'
+                print('LIVE UI09 ranked work link HTTP 200 and UI10 snow-blue detail PASS',flush=True)
                 page.goto(SITE+'/christmas.html',wait_until='domcontentloaded',timeout=60000)
+                banner=page.locator('.sc-christmas-banner')
+                assert banner.count()==1 and page.locator('.tree').count()==0
+                page.wait_for_function("im=>im.complete && im.naturalWidth===1600 && im.naturalHeight===800",arg=banner.element_handle(),timeout=30000)
+                for width in (320,390,768,1440):
+                    page.set_viewport_size({'width':width,'height':900})
+                    box=banner.bounding_box()
+                    assert box and abs(box['width']/box['height']-2)<0.02
+                    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),width
+                print('LIVE CHRISTMAS cinematic banner, dimensions, full image and responsive PASS',flush=True)
                 page.wait_for_function("document.querySelectorAll('#items .item').length>0",timeout=60000)
                 assert int(page.locator('#total').inner_text())==len(records)
                 assert page.locator('#items .item').count()==len(records)
-                assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(16, 18, 24)'
+                assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(15, 23, 34)'
                 for width in (320,390,768,1440):
                     page.set_viewport_size({'width':width,'height':900})
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),width
