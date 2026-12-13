@@ -561,6 +561,8 @@ def build(sheets, template):
     apply_themes(OUT, rows, json.loads((ROOT/'ui23-collections.json').read_text(encoding='utf-8')), poster_for, (ROOT/'ui23_themes.js').read_text(encoding='utf-8'))
     from ui24_statistics import apply_statistics
     apply_statistics(OUT, rows, sheets['Серии'], episode_pages, combined_aliases, special_groups, updates, vk_urls, material_ready, (ROOT/'ui24_statistics.js').read_text(encoding='utf-8'))
+    from ui25_orders import apply_orders
+    apply_orders(OUT, rows, sheets['Серии'], episode_pages, combined_aliases, special_groups, vk_urls, material_ready, (ROOT/'ui25_orders.js').read_text(encoding='utf-8'))
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
