@@ -9,6 +9,7 @@ on:
       - ui23-collections-review
       - ui24-statistics-review
       - ui25-orders-review
+      - ui26-people-review
   pull_request:
     branches:
       - main
@@ -26,10 +27,10 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install Pillow playwright qrcode
-      - run: node --check ui18_qr.js && node --check ui18_share.js && node --check ui17_library.js && node --check ui20_search.js && node --check ui21_calendar.js && node --check ui22_subscriptions.js && node --check ui23_themes.js && node --check ui24_statistics.js && node --check ui25_orders.js
-      - run: python -m py_compile generate_catalog.py ui19_accessibility.py ui19_audit.py tests/test_ui19.py tests/check_ui19.py ui20_search.py tests/test_ui20.py tests/check_ui20.py ui21_calendar.py tests/test_ui21.py tests/check_ui21.py ui22_subscriptions.py tests/test_ui22.py tests/check_ui22.py ui23_themes.py tests/test_ui23.py tests/check_ui23.py ui24_statistics.py tests/test_ui24.py tests/check_ui24.py ui25_orders.py tests/test_ui25.py tests/check_ui25.py
+      - run: node --check ui18_qr.js && node --check ui18_share.js && node --check ui17_library.js && node --check ui20_search.js && node --check ui21_calendar.js && node --check ui22_subscriptions.js && node --check ui23_themes.js && node --check ui24_statistics.js && node --check ui25_orders.js && node --check ui26_people.js
+      - run: python -m py_compile generate_catalog.py ui19_accessibility.py ui19_audit.py tests/test_ui19.py tests/check_ui19.py ui20_search.py tests/test_ui20.py tests/check_ui20.py ui21_calendar.py tests/test_ui21.py tests/check_ui21.py ui22_subscriptions.py tests/test_ui22.py tests/check_ui22.py ui23_themes.py tests/test_ui23.py tests/check_ui23.py ui24_statistics.py tests/test_ui24.py tests/check_ui24.py ui25_orders.py tests/test_ui25.py tests/check_ui25.py ui26_people.py tests/test_ui26.py tests/check_ui26.py
       - run: |
-          for n in 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25; do
+          for n in 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26; do
             python "tests/test_ui${n}.py" || exit 1
           done
   full:
@@ -50,7 +51,7 @@ jobs:
       - name: Full read-only catalog and browser regression
         env:
           SC_METRIKA_READ_TOKEN: ${{ secrets.SC_METRIKA_READ_TOKEN }}
-        run: python tests/check_ui25.py
+        run: python tests/check_ui26.py
       - name: Retain audit report
         if: always()
         uses: actions/upload-artifact@v4
