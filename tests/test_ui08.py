@@ -71,6 +71,10 @@ def browser_compare(root,before,sheets):
             else:assert counts['csv']==7,counts
             print('UI08 measurement',mode,elapsed,'ms',counts,flush=True)
             if interactive:
+                # Close the consent notice in this isolated browser context only.
+                refuse=page.locator('#sc-refuse')
+                if refuse.is_visible():
+                    refuse.click()
                 checks=[]
                 for name in ('Фильмы','Сериалы','Мультфильмы','Дорамы','Мультсериалы'):
                     page.locator('#categories').get_by_role('button',name=name,exact=True).click(force=True)
@@ -132,8 +136,12 @@ def browser_compare(root,before,sheets):
                 back.wait_for()
                 assert 'scReturn=' in back.get_attribute('href')
                 scroll=page.evaluate("()=>{const token=new URLSearchParams(location.search).get('scBack');const k=Object.keys(sessionStorage).find(k=>k.endsWith(':'+token));return JSON.parse(sessionStorage.getItem(k)).scroll}")
-                back.click(force=True)
-                page.wait_for_function('!loading && !restoring && navReady && data.length>0 && catalogState().page===2',timeout=120000)
+                with page.expect_navigation(wait_until='domcontentloaded',timeout=120000) as returning:
+                    back.click()
+                response=returning.value
+                assert response and response.status==200, 'Return navigation failed'
+                page.wait_for_url(lambda u:urlsplit(u).path=='/',wait_until='domcontentloaded',timeout=120000)
+                page.wait_for_function("typeof loading !== 'undefined' && typeof catalogState === 'function' && !loading && !restoring && navReady && data.length>0 && catalogState().page===2",timeout=120000)
                 assert result_only()==saved,('Restored filters differ',result_only(),saved)
                 page.wait_for_function('(y)=>Math.abs(scrollY-y)<=4',arg=scroll)
                 print('PASS UI08 alphabet, country, genre, years, pagination and return position',mode,flush=True)
@@ -160,7 +168,7 @@ def browser_compare(root,before,sheets):
                 from urllib.parse import urlencode
                 query='/?'+urlencode({'film':ep['ID произведения'],'episode':ep['ID серии']})
                 page.goto(ORIGIN+query,wait_until='domcontentloaded')
-                page.wait_for_function("!loading && !document.querySelector('#detail').hidden && !!document.querySelector('#detail h3')",timeout=120000)
+                page.wait_for_function("typeof loading !== 'undefined' && !loading && !document.querySelector('#detail').hidden && !!document.querySelector('#detail h3')",timeout=120000)
                 detail=page.locator('#detail').inner_text()
                 assert 'Серия не найдена' not in detail and 'Материалы ВКонтакте' in detail
                 checks.append(page.locator('#detail a').evaluate_all("(a)=>a.map(e=>e.getAttribute('href'))"))
