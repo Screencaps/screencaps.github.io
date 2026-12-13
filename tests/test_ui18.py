@@ -39,7 +39,7 @@ class TestUI18(unittest.TestCase):
             for _,dest in u.COVERS.values():
                 with Image.open(root/dest.lstrip('/')) as im:self.assertEqual(im.size,(1200,630))
     def test_qr_reference(self):
-        values=[u.SITE+'/',u.SITE+'/episodes/S00001-S01E01.html',u.SITE+'/films/'+'A'*120+'.html','a'*78,'a'*79,'a'*271']
+        values=[u.SITE+'/',u.SITE+'/episodes/S00001-S01E01.html',u.SITE+'/films/'+'A'*120+'.html','a'*78,'a'*79,'a'*271]
         script='require('+json.dumps(str(ROOT/'ui18_qr.js'))+');console.log(JSON.stringify('+json.dumps(values)+'.map(scQrMatrix)))'
         matrices=json.loads(subprocess.check_output(['node','-e',script]))
         for s,m in zip(values,matrices):
