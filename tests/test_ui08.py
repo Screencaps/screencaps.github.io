@@ -127,6 +127,8 @@ def main():
         assert audit.snapshot(root)==protection
         assert (root/'sitemap.xml').read_bytes()==sitemap
         print('PASS: all generated VK links, redirects, protected files and sitemap unchanged',flush=True)
+        generated=(root/'index.html').read_text(encoding='utf-8')
+        assert re.search(r"function poster\(f\)\{[^\n]*?im\.decoding='async'",generated), 'Generated poster function missing async decoding'
         browser_compare(root,before,sheets)
     with patch('urllib.request.urlopen',side_effect=read_only),patch.object(gen,'prepare_posters',return_value={}),patch.object(speed,'apply_speed',side_effect=checked):
         sheets={name:gen.read_sheet(name) for name in gen.SHEETS}

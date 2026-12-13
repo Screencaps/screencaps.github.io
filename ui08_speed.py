@@ -119,7 +119,6 @@ async function load(){
     s=one(s,"function route(){try{routeContent();", "function route(){if(scSnapshotActive&&!isCatalogURL()){scLegacy().catch(()=>{$('status').textContent='Не удалось загрузить каталог. Обновите страницу.'});return}try{routeContent();")
     # Keep all filter and search semantics; skip re-creating unchanged nav.
     s=one(s,"function navigation(){", "let scNavData=null,scNavCategory=null,scNavLetter=null;function navigation(){if(scNavData===data&&scNavCategory===category&&scNavLetter===letter)return;scNavData=data;scNavCategory=category;scNavLetter=letter;")
-    # Existing lazy posters now decode asynchronously, without changing URLs or fallback.
-    s=one(s,"im.alt=f.title;im.loading='lazy';im.onerror=", "im.alt=f.title;im.loading='lazy';im.decoding='async';im.onerror=")
+    # Poster decoding is configured directly in the generator's poster function.
     index.write_text(s,encoding='utf-8')
     print(f'UI08: home HTML {size_before} -> {len(s.encode("utf-8"))} bytes; snapshot {fast_size} bytes, deferred legacy map {ep_size} bytes; {len(rows)} works',flush=True)
