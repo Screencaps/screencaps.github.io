@@ -13,3 +13,6 @@ UI10 cinematic winter: snowy navy palette, existing chosen banner in the Christm
 
 
 UI11 review: canonical work pages only. Responsive poster/metadata overview, readable title, compact filter chips, description section, styled existing VK links and action row. Every original card is recoverable byte-for-byte; no changes to episodes, seasons, collection content, redirects, snapshot, IDs, or source sheets. Review before merging.
+
+
+UI12 review: seasonal progress derived from the existing displayed episode statuses (merged ranges counted as logical episodes, bonuses included as in the original total). Native collapsible seasons, local jump links, clearer statuses, responsive episode grid and episode navigation. Special releases remain separate; no source changes. Exact restoration, unchanged redirects and unrelated files, all UI08–UI11 regressions and browser tests required before merge.
