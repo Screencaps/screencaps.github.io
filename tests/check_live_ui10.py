@@ -27,7 +27,7 @@ def main():
                 records=json.loads(data)
                 if b'body{background:#0F1722;' in css and isinstance(records,list) and records:
                     winter,_=get('/christmas.html')
-                    if b'class="sc-christmas-banner"' in winter and b'/assets/sc-christmas-banner.webp' in winter:break
+                    if b'class="sc-christmas-banner"' in winter and b'/assets/sc-christmas-banner.webp' in winter and b'.hero{width:100%;max-width:680px;' in winter:break
         except Exception as e:print('Waiting for deployment:',str(e),flush=True)
         time.sleep(10)
     else:raise AssertionError('UI10 not visible on public site')
@@ -179,6 +179,11 @@ def main():
                     page.set_viewport_size({'width':width,'height':900})
                     box=banner.bounding_box()
                     assert box and abs(box['width']/box['height']-2)<0.02
+                    assert box['width']<=680 and box['height']<=340
+                    assert abs(box['x']+box['width']/2-width/2)<2
+                    if width>=768: assert 675<=box['width']<=680
+                    if width<=650: assert box['width']>=width-32
+                    print(f"LIVE COMPACT BANNER {width}px: {box['width']:.0f} × {box['height']:.0f}",flush=True)
                     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),width
                 print('LIVE CHRISTMAS cinematic banner, dimensions, full image and responsive PASS',flush=True)
                 page.wait_for_function("document.querySelectorAll('#items .item').length>0",timeout=60000)
