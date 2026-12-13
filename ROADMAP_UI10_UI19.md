@@ -28,3 +28,6 @@ UI15 review: generated collection directory from collections-registry.json. Reus
 
 
 UI16 review: home-only adaptive disclosure panel, native checkbox genre choices (retain the original AND/intersection semantics and native select state), availability filter based on the same local materials predicate as UI13, removable active filters, existing reset and alphabet, navigation state extended with availability and disclosure state. Existing snapshot schema/assets and legacy URLs preserved, no extra network requests; ready-ID set computed at build time. Full UI08–UI15 regression and live validation required.
+
+
+UI17 review: private (noindex, no sitemap) /library.html, shared existing sc_favorites_v1 and sc_history_v1 keys and separate sc_library_v2 watch/group storage; old pages and links unchanged. Local browser only, no registration or network transfer. JSON v2 export/import with 2 MB limit, validation, confirmation and merge by canonical IDs and collection name; preserve unavailable IDs, reject invalid input before writes and attempt rollback if storage fails. New watch/group actions on work and episode details. Full UI08–UI16 regression and live validation required.

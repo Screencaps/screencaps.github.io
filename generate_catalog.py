@@ -545,6 +545,8 @@ def build(sheets, template):
     apply_collections(OUT, json.loads((ROOT/'collections-registry.json').read_text(encoding='utf-8')))
     from ui16_filters import apply_filters
     apply_filters(OUT, rows, original_sheets, special_groups, material_ready, vk_urls)
+    from ui17_library import apply_library
+    apply_library(OUT, (ROOT/'ui17_library.js').read_text(encoding='utf-8'))
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
