@@ -72,7 +72,7 @@ function subEvents(state){
 }
 function subPaint(b,state){
  const on=state.some(r=>r.id===b.dataset.scSub);
- b.textContent=on?'✓ Отслеживается':'♧ Подписаться';b.setAttribute('aria-pressed',String(on));
+ b.textContent=on?'✓ Отслеживается':'🔔 Подписаться';b.setAttribute('aria-pressed',String(on));
  b.setAttribute('aria-label',on?'Отписаться от произведения':'Подписаться на произведение');
 }
 function subButton(id){
@@ -106,7 +106,7 @@ function subMarkAll(){
 function subNav(){
  for(const nav of document.querySelectorAll('header .sc-utility,header .topnav:not(.sc-primary)')){
   if(nav.querySelector('[data-sc-sub-nav]'))continue;
-  const a=node('a','♧ Подписки ');a.href='/library.html#sc-subscriptions';a.dataset.scSubNav='1';
+  const a=node('a','🔔 Подписки ');a.href='/library.html#sc-subscriptions';a.dataset.scSubNav='1';
   const badge=node('span','0','sc-sub-badge');badge.dataset.scSubBadge='1';a.append(badge);nav.append(a);
  }
 }
@@ -145,7 +145,7 @@ function subRefresh(){
 }
 const subOldCard=window.scLibraryCard;
 window.scLibraryCard=function(a,id){
- const wrap=subOldCard(a,id);if(byId.has(canonical(id)))wrap.append(subButton(id));return wrap;
+ id=canonical(id);const wrap=subOldCard(a,id);if(byId.has(id))wrap.append(subButton(id));return wrap;
 };
 const subOldDetail=window.scLibraryDetail;
 window.scLibraryDetail=function(box,id){
