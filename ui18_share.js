@@ -70,9 +70,9 @@ function open(url,trigger){
  if(typeof dialog.showModal==='function')dialog.showModal();else{dialog.setAttribute('open','');close.onclick=()=>{dialog.removeAttribute('open');source?.focus()}}
  copyBtn.focus();
 }
-function add(parent,getUrl){
+function add(parent,getUrl,kind='page'){
  if(!parent||parent.querySelector(':scope > [data-sc-share]'))return;
- const b=button('Поделиться',()=>open(getUrl(),b));b.dataset.scShare='1';parent.append(b);
+ const b=button('Поделиться',()=>open(getUrl(),b));b.dataset.scShare=kind;parent.append(b);
 }
 function mount(){
  const url=current();if(!url)return;
@@ -80,7 +80,7 @@ function mount(){
  if(detail){
   const original=[...detail.querySelectorAll('button')].find(b=>b.textContent.trim()==='Скопировать ссылку на карточку');
   add(original?.parentElement||detail.querySelector('.sc-work-actions')||detail,current);
-  for(const card of detail.querySelectorAll('article.episode-card[id]'))if(/^[A-Za-z0-9_-]{1,100}$/.test(card.id))add(card,()=>clean(current()+'#'+card.id));
+  for(const card of detail.querySelectorAll('article.episode-card[id]'))if(/^[A-Za-z0-9_-]{1,100}$/.test(card.id))add(card,()=>clean(current()+'#'+card.id),'special');
  }else if(!new URLSearchParams(location.search).has('film')&&!location.hash.startsWith('#film/')){
   const host=document.querySelector('#sc-collections .sc-collections-intro,#sc-home .sc-home-intro,main');
   add(host,current);
