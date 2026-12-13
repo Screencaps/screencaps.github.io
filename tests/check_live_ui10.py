@@ -28,7 +28,11 @@ def main():
                 if b'body{background:#0F1722;' in css and isinstance(records,list) and records:
                     winter,_=get('/christmas.html')
                     header_css,_=get('/assets/sc-header.css')
-                    if b'Winter palette: ordinary pages only.' in header_css and b'class="sc-christmas-banner"' in winter and b'/assets/sc-christmas-banner.webp' in winter and b'.hero{width:100%;max-width:680px;' in winter:break
+                    if b'Winter palette: ordinary pages only.' in header_css and b'class="sc-christmas-banner"' in winter and b'/assets/sc-christmas-banner.webp' in winter and b'.hero{width:100%;max-width:680px;' in winter:
+                        detail,_=get('/films/F00001.html')
+                        if b'data-sc-work-card' in detail and b'/assets/sc-work-card.css' in detail:
+                            work_css,_=get('/assets/sc-work-card.css')
+                            if b'.sc-work-overview' in work_css:break
         except Exception as e:print('Waiting for deployment:',str(e),flush=True)
         time.sleep(10)
     else:raise AssertionError('UI10 not visible on public site')
@@ -191,6 +195,39 @@ def main():
                 assert page.locator('link[href="/assets/sc-winter.css"]').count()==1
                 assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(15, 23, 34)'
                 print('LIVE UI09 ranked work link HTTP 200 and UI10 snow-blue detail PASS',flush=True)
+                ctx.grant_permissions(['clipboard-read','clipboard-write'],origin=SITE)
+                for category,ident in [('Фильмы','F00001'),('Сериалы','S00001'),('Мультфильмы','M00001'),('Дорамы','D00001'),('Мультсериалы','MS00001')]:
+                    work_url=SITE+'/films/'+ident+'.html'
+                    response=page.goto(work_url,wait_until='domcontentloaded',timeout=60000)
+                    assert response.status==200
+                    card=page.locator('#detail article[data-sc-work-card]')
+                    assert card.count()==1 and card.locator('h2').is_visible()
+                    assert page.locator('link[href="/assets/sc-work-card.css"]').count()==1
+                    assert card.locator('.sc-work-overview').evaluate("e=>getComputedStyle(e).display")=='grid'
+                    assert card.locator('.sc-work-description h3').inner_text()=='Описание'
+                    assert card.locator('#orderFilm').get_attribute('href')=='https://vk.me/screencaps'
+                    for width in (320,390,768,1440):
+                        page.set_viewport_size({'width':width,'height':900})
+                        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1'),(ident,width)
+                        info=card.locator('.sc-work-info').bounding_box()
+                        poster=card.locator('.sc-work-overview>.poster')
+                        assert info and info['width']>0
+                        if poster.count():
+                            pb=poster.bounding_box()
+                            assert pb and pb['width']<=201 and pb['x']+pb['width']<=info['x']+1
+                    fav=card.locator('[data-sc-fav]')
+                    fav.wait_for()
+                    state=fav.get_attribute('aria-pressed')
+                    fav.click()
+                    assert fav.get_attribute('aria-pressed')!=state
+                    fav.click()
+                    assert fav.get_attribute('aria-pressed')==state
+                    assert page.evaluate("id=>JSON.parse(localStorage.getItem('sc_history_v1')||'[]').some(x=>x.id===id)",ident)
+                    card.get_by_role('button',name='Скопировать ссылку на карточку').click()
+                    page.wait_for_function("()=>navigator.clipboard.readText().then(s=>s===location.origin+location.pathname)",timeout=10000)
+                    header_check(page)
+                    print('LIVE UI11 BROWSER PASS:',category,ident,'4 widths, favorite, history, copy, header',flush=True)
+                print('LIVE UI11 FIVE CATEGORIES PASS',flush=True)
                 page.goto(SITE+'/christmas.html',wait_until='domcontentloaded',timeout=60000)
                 header_check(page)
                 banner=page.locator('.sc-christmas-banner')
@@ -235,5 +272,6 @@ def main():
         browser.close()
     print('LIVE median first card ms:',statistics.median(samples),'samples:',samples,flush=True)
     print('UI10 LIVE PASS',flush=True)
+    print('UI11 LIVE PASS',flush=True)
 
 if __name__=='__main__':main()
