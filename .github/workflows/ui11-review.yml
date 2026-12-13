@@ -22,6 +22,7 @@ jobs:
       - run: python tests/test_ui09.py
       - run: python -m pip install Pillow playwright
       - run: python -m playwright install --with-deps chromium
+      - run: python tests/check_winter_header.py
       - name: Validate UI11 and all previous UI08–UI10 safeguards on real read-only data
         env:
           SC_METRIKA_READ_TOKEN: ${{ secrets.SC_METRIKA_READ_TOKEN }}

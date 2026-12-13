@@ -44,6 +44,8 @@ def main():
                 assert page.locator('link[href="/assets/sc-work-card.css"]').count()==1
                 assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(15, 23, 34)'
                 assert card.locator('.sc-work-overview').evaluate("e=>getComputedStyle(e).display")=='grid'
+                assert page.locator('.sc-vk-logo').evaluate("e=>getComputedStyle(e).color")=='rgb(142, 197, 255)'
+                assert page.locator('.sc-utility').evaluate("e=>getComputedStyle(e).borderTopColor")=='rgb(51, 65, 85)'
                 refuse=page.locator('#sc-refuse')
                 if refuse.is_visible():refuse.click()
                 for w in (320,390,768,1440):
@@ -69,6 +71,13 @@ def main():
                 assert button.inner_text()=='Ссылка скопирована' or page.evaluate('navigator.clipboard.readText()')==target
                 assert page.evaluate("id=>JSON.parse(localStorage.getItem('sc_history_v1')||'[]').some(x=>x.id===id)",ident)
                 print('UI11 BROWSER PASS:',cat,ident,'4 widths, favorite, copy and winter theme',flush=True)
+            page.goto(origin+'/christmas.html',wait_until='domcontentloaded')
+            banner=page.locator('.sc-christmas-banner')
+            page.wait_for_function("im=>im.complete && im.naturalWidth===1600",arg=banner.element_handle(),timeout=30000)
+            assert banner.bounding_box()['width']<=680
+            assert page.locator('.sc-vk-logo').evaluate("e=>getComputedStyle(e).color")=='rgb(142, 197, 255)'
+            page.wait_for_function("document.querySelectorAll('#items .item').length>0",timeout=30000)
+            print('UI11 compatible with compact Christmas banner and winter header PASS',flush=True)
             assert not errors,errors
             # Verify actual episode pages keep the original layout.
             assert all(ui.LINK not in p.read_text(encoding='utf-8') for p in list((root/'episodes').glob('*.html'))[:10])
