@@ -4,14 +4,16 @@
 const SITE='https://screencaps.github.io',pathRe=/^\/(?:(?:films|episodes)\/[A-Za-z0-9_-]{1,150}\.html|(?:collections|christmas|hunger-games|updates)\.html)?$/;
 const meta=k=>document.querySelector('meta[property="'+k+'"]')?.content||'';
 function clean(value){
+ if(typeof value!=='string'||!value.trim())return '';
  try{const u=new URL(value,SITE);if(u.origin!==SITE||u.username||u.password||!pathRe.test(u.pathname))return '';
   const fragment=/^\/films\//.test(u.pathname)&&/^#[A-Za-z0-9_-]{1,100}$/.test(u.hash)&&document.getElementById(u.hash.slice(1))?.matches('article.episode-card[id]')?u.hash:'';
   return SITE+u.pathname+fragment;
  }catch{return ''}
 }
+function isHome(){return location.pathname==='/'||location.pathname==='/index.html'}
 function current(){
  const p=new URLSearchParams(location.search);
- if(location.pathname==='/'&&(p.has('film')||location.hash.startsWith('#film/'))){
+ if(isHome()&&(p.has('film')||location.hash.startsWith('#film/'))){
   try{const id=p.get('film')||decodeURIComponent(location.hash.slice(6)),ep=p.get('episode');
    return clean(ep?episodePages.get(ep):staticPages.get(id));
   }catch{return ''}
@@ -22,7 +24,7 @@ function make(tag,text,cls){const e=document.createElement(tag);if(text)e.textCo
 function button(text,fn){const b=make('button',text);b.type='button';b.addEventListener('click',fn);return b}
 function titleFor(url){
  if(url.includes('#')){const id=url.split('#')[1],name=document.getElementById(id)?.querySelector('strong')?.textContent;if(name)return (document.querySelector('#detail h2')?.textContent||'')+' — '+name+' — SCREENCAPS'}
- return location.pathname==='/'&&url!==SITE+'/'?document.title:meta('og:title')||document.title;
+ return isHome()&&url!==SITE+'/'?document.title:meta('og:title')||document.title;
 }
 async function copy(url,success,fail){
  try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(url);success()}
@@ -82,7 +84,7 @@ function mount(){
   add(original?.parentElement||detail.querySelector('.sc-work-actions')||detail,current);
   for(const card of detail.querySelectorAll('article.episode-card[id]'))if(/^[A-Za-z0-9_-]{1,100}$/.test(card.id))add(card,()=>clean(current()+'#'+card.id),'special');
  }else if(!new URLSearchParams(location.search).has('film')&&!location.hash.startsWith('#film/')){
-  const host=document.querySelector('#sc-collections .sc-collections-intro,#sc-home .sc-home-intro,main');
+  const host=document.querySelector('#sc-collections .sc-collections-intro')||document.querySelector('#sc-home .sc-home-intro')||document.querySelector('main');
   add(host,current);
  }
 }
@@ -94,7 +96,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('DOMContentLoaded',()=>{
  mount();
- if(location.pathname==='/'){
+ if(isHome()){
   const detail=document.getElementById('detail');
   if(detail)new MutationObserver(mount).observe(detail,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  }
