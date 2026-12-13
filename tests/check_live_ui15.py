@@ -412,7 +412,9 @@ def main():
                     page.goto(SITE+'/collections.html',wait_until='domcontentloaded',timeout=60000)
                     page.locator(f'[data-collection="{slug}"]').click()
                     page.wait_for_url(SITE+href,wait_until='domcontentloaded',timeout=60000)
-                    header_check(page)
+                    if slug=='panem':
+                        assert page.locator('html').get_attribute('data-sc-theme')=='panem', 'Panem theme must activate naturally on navigation'
+                    header_check(page,panem=(slug=='panem'))
                     if slug=='christmas':
                         assert page.locator('.sc-christmas-banner').count()==1
                         assert page.locator('#snow-toggle').count()==1
