@@ -29,7 +29,7 @@ def get_report(token,start,end):
     while True:
         params={'ids':COUNTER,'metrics':'ym:pv:pageviews','dimensions':'ym:pv:URL',
                 'date1':start.isoformat(),'date2':end.isoformat(),'accuracy':'full','timezone':'+03:00',
-                'filters':"ym:pv:URLDomain=='screencaps.github.io' AND ym:s:isRobot=='No'",
+                'filters':"ym:pv:URLDomain=='screencaps.github.io'",
                 'sort':'-ym:pv:pageviews,ym:pv:URL','limit':LIMIT,'offset':offset,'include_undefined':'true'}
         req=urllib.request.Request(API+'?'+urlencode(params),headers={'Authorization':'OAuth '+token,'Accept':'application/json'})
         # Do not log request/response contents, tokens, or raw visitor URLs.
@@ -45,6 +45,8 @@ def get_report(token,start,end):
             info['row_sum']=sum(r['metrics'][0] for r in payload.get('data',[]) if isinstance(r.get('metrics'),list) and len(r['metrics'])==1 and type(r['metrics'][0]) in (int,float))
             info['undefined_rows']=sum(1 for r in payload.get('data',[]) if isinstance(r.get('dimensions'),list) and len(r['dimensions'])==1 and isinstance(r['dimensions'][0],dict) and not r['dimensions'][0].get('name'))
             print('METRIKA SAFE STRUCTURE:',json.dumps(info),flush=True)
+        if payload.get('contains_sensitive_data') is not False:
+            raise ValueError('Privacy restricted report')
         if payload.get('sampled') is not False or payload.get('sample_share',1)!=1:
             raise ValueError('Sampled report')
         n=payload.get('total_rows')
@@ -135,7 +137,7 @@ def render(ranks,start,end):
     if not ranks['Все']:return ''
     esc=lambda x:html.escape(str(x),quote=True)
     s='<section class="panel" id="sc-popularity" aria-labelledby="sc-popularity-title"><h2 id="sc-popularity-title">Популярные произведения</h2>'
-    s+=f'<p>Просмотры карточек и серий по Яндекс.Метрике за {start:%d.%m.%Y} – {end:%d.%m.%Y}. Учитываются зарегистрированные просмотры, а не уникальные зрители.</p>'
+    s+=f'<p>Просмотры карточек и серий по Яндекс.Метрике за {start:%d.%m.%Y} – {end:%d.%m.%Y}. Учитываются зарегистрированные просмотры (в том числе возможный роботный трафик), а не уникальные зрители.</p>'
     for c,items in ranks.items():
         s+=f'<details><summary>{esc("Общий ТОП-20" if c=="Все" else c+" — ТОП-20")}</summary>'
         if items:

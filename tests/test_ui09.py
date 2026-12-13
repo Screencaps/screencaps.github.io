@@ -44,7 +44,7 @@ class TestRanking(unittest.TestCase):
         self.assertEqual(result['Все'][0][0],'F00')
     def test_api_pagination_and_sampling(self):
         def payload(names,sampled=False):
-            return {'sampled':sampled,'sample_share':1,'total_rows':3,'query':{'date1':str(self.start),'date2':str(self.end)},'totals':[6],
+            return {'sampled':sampled,'sample_share':1,'contains_sensitive_data':False,'total_rows':3,'query':{'date1':str(self.start),'date2':str(self.end)},'totals':[6],
                     'data':[{'dimensions':[{'name':name}],'metrics':[n]} for name,n in names]}
         vals=[payload([('a',1),('b',2)]),payload([('c',3)])]
         def opener(req,timeout):
@@ -56,6 +56,13 @@ class TestRanking(unittest.TestCase):
             self.assertEqual(p.get_report('test-only',self.start,self.end),[('a',1),('b',2),('c',3)])
         with patch.object(p.urllib.request,'urlopen',return_value=io.BytesIO(json.dumps(payload([('a',1)],True)).encode())):
             with self.assertRaises(ValueError):p.get_report('test-only',self.start,self.end)
+    def test_privacy_and_missing_totals(self):
+        for restricted,total in ((True,6),(False,7)):
+            payload={'sampled':False,'sample_share':1,'contains_sensitive_data':restricted,
+                     'total_rows':1,'query':{'date1':str(self.start),'date2':str(self.end)},'totals':[total],
+                     'data':[{'dimensions':[{'name':'https://screencaps.github.io/films/F1.html'}],'metrics':[6]}]}
+            with patch.object(p.urllib.request,'urlopen',return_value=io.BytesIO(json.dumps(payload).encode())):
+                with self.assertRaises(ValueError):p.get_report('test-only',self.start,self.end)
     def test_hide_and_isolation(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)/'public';root.mkdir()

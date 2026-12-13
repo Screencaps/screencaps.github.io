@@ -50,7 +50,7 @@ def main():
         print('METRIKA CHECK: HTTP',e.code,flush=True)
         return 1
     except ValueError as e:
-        allowed=["Sampled report","Incomplete report","Report changed during pagination","Unexpected period","Unexpected report structure","Totals changed","Truncated report","Unexpected row","Invalid or duplicate row","Excess rows","Report totals mismatch"]
+        allowed=["Privacy restricted report","Sampled report","Incomplete report","Report changed during pagination","Unexpected period","Unexpected report structure","Totals changed","Truncated report","Unexpected row","Invalid or duplicate row","Excess rows","Report totals mismatch"]
         reason=str(e) if str(e) in allowed else 'Unknown validation error'
         print('METRIKA CHECK: authenticated response validation failed:',reason,flush=True)
         probes(token,start,end)
@@ -62,6 +62,70 @@ def main():
     print('Period:',start.isoformat(),end.isoformat(),'Moscow UTC+03:00',flush=True)
     print('Distinct reported URLs:',len(report),'total recorded pageviews:',sum(n for _,n in report),flush=True)
     print('No raw URLs or credentials printed. No publication.',flush=True)
+    return validate_rank(report,start,end)
+
+def validate_rank(report,start,end):
+    import json
+    from unittest.mock import patch
+    from urllib.parse import parse_qs,urlsplit
+    import urllib.request
+    import generate_catalog as gen
+    sys.path.insert(0,str(Path(__file__).resolve().parent))
+    import check_published_ui05 as audit
+    original=p.apply_popularity
+    real_open=urllib.request.urlopen
+    allowed={str(x) for x in gen.SHEETS.values()}|{str(gen.COMBINED_GID),str(gen.SPECIAL_GID)}
+    def read_only(req,*a,**kw):
+        url=req.full_url if hasattr(req,'full_url') else str(req)
+        q=parse_qs(urlsplit(url).query)
+        method=req.get_method() if hasattr(req,'get_method') else 'GET'
+        if method!='GET' or url.split('?',1)[0]!=gen.BASE or q.get('output')!=['csv'] or q.get('gid',[''])[0] not in allowed:
+            raise AssertionError('Network outside published CSV allowlist')
+        return real_open(req,*a,**kw)
+    checked=[]
+    def verify(root,rows,sheets,episode_pages,transferred):
+        before=(root/'index.html').read_bytes()
+        protection=audit.snapshot(root)
+        sitemap=(root/'sitemap.xml').read_bytes()
+        assets={q.name:q.read_bytes() for q in (root/'assets').glob('catalog-index-*.json')}
+        works,eps=p.mappings(rows,sheets,episode_pages,transferred)
+        ranks=p.rank(report,works,eps)
+        counts={}
+        for url,n in report:
+            ident=p.match(url,works,eps)
+            if ident and n:counts[ident]=counts.get(ident,0)+n
+        assert counts and ranks['Все'],'No eligible ranked works'
+        for category,items in ranks.items():
+            expected=sorted((i for i in counts if category=='Все' or works[i][0]==category),key=lambda i:(-counts[i],i))[:20]
+            assert [i for i,_,_ in items]==expected
+            for ident,title,n in items:
+                assert n==counts[ident] and title==works[ident][1]
+                assert (root/'films'/f'{ident}.html').is_file()
+        with patch.object(p,'get_report',return_value=report),patch.object(p,'period',return_value=(start,end)):
+            original(root,rows,sheets,episode_pages,transferred)
+        after=(root/'index.html').read_bytes()
+        block=p.render(ranks,start,end).encode()
+        assert block and after.count(block)==1 and after.replace(block,b'',1)==before
+        assert audit.snapshot(root)==protection
+        assert (root/'sitemap.xml').read_bytes()==sitemap
+        assert {q.name:q.read_bytes() for q in (root/'assets').glob('catalog-index-*.json')}==assets
+        assert len(block)<=60000
+        assert b'<script' not in block and b'iframe' not in block
+        print('UI09 REAL RANK VERIFIED: eligible works',len(counts),'eligible views',sum(counts.values()),'excluded views',sum(n for _,n in report)-sum(counts.values()),flush=True)
+        print('UI09 CATEGORY COUNTS:',json.dumps({c:len(items) for c,items in ranks.items()},ensure_ascii=False),flush=True)
+        print('UI09 HTML added bytes:',len(block),'UI08 snapshot, VK links, redirects and sitemap unchanged',flush=True)
+        checked.append(True)
+    try:
+        with patch('urllib.request.urlopen',side_effect=read_only),patch.object(gen,'prepare_posters',return_value={}),patch.object(p,'apply_popularity',side_effect=verify):
+            sheets={name:gen.read_sheet(name) for name in gen.SHEETS}
+            sheets['Объединённые серии']=gen.read_combined_sheet()
+            sheets['Специальные выпуски']=gen.read_special_sheet()
+            gen.build(sheets,(Path(__file__).resolve().parents[1]/'index.html').read_text(encoding='utf-8'))
+        assert checked==[True]
+    except Exception as e:
+        print('UI09 REAL RANK FAILED:',type(e).__name__,flush=True)
+        return 1
+    print('UI09 REAL RANK PASS — generated locally, no upload or deployment',flush=True)
     return 0
 
 if __name__=='__main__':sys.exit(main())
