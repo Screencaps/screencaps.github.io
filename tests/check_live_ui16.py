@@ -3,6 +3,7 @@ import json
 import re
 import statistics
 import time
+import urllib.error
 import urllib.request
 from urllib.parse import urlsplit,quote
 from xml.etree import ElementTree as ET
@@ -10,11 +11,26 @@ from playwright.sync_api import sync_playwright
 
 SITE='https://screencaps.github.io'
 def get(path):
+    # A temporary gateway/service failure is not proof of a broken catalogue link.
+    # Require a real HTTP 200 on the same origin; never skip any target.
     start=time.monotonic()
-    with urllib.request.urlopen(urllib.request.Request(SITE+path,headers={'User-Agent':'SCREENCAPS UI09 read-only check','Cache-Control':'no-cache'}),timeout=30) as r:
-        body=r.read()
-        assert r.status==200 and urlsplit(r.geturl()).hostname=='screencaps.github.io'
-    return body,round((time.monotonic()-start)*1000)
+    delays=(2,4,8,16)
+    for attempt in range(len(delays)+1):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(SITE+path,headers={'User-Agent':'SCREENCAPS UI16 read-only check','Cache-Control':'no-cache'}),timeout=30) as r:
+                body=r.read()
+                assert r.status==200 and urlsplit(r.geturl()).hostname=='screencaps.github.io'
+            if attempt:print('LIVE HTTP RECOVERED:',path,'attempt',attempt+1,'HTTP 200',flush=True)
+            return body,round((time.monotonic()-start)*1000)
+        except urllib.error.HTTPError as e:
+            print('LIVE HTTP ERROR:',e.code,path,'attempt',attempt+1,flush=True)
+            if e.code not in (502,503,504) or attempt==len(delays):raise
+            e.close()
+            time.sleep(delays[attempt])
+        except (urllib.error.URLError,TimeoutError) as e:
+            print('LIVE NETWORK ERROR:',path,type(e).__name__,'attempt',attempt+1,flush=True)
+            if attempt==len(delays):raise
+            time.sleep(delays[attempt])
 
 def parts(s):return [v.strip().lower() for v in re.split(r'[,;]+',s or '') if v.strip()]
 
