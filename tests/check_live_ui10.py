@@ -27,7 +27,8 @@ def main():
                 records=json.loads(data)
                 if b'body{background:#0F1722;' in css and isinstance(records,list) and records:
                     winter,_=get('/christmas.html')
-                    if b'class="sc-christmas-banner"' in winter and b'/assets/sc-christmas-banner.webp' in winter and b'.hero{width:100%;max-width:680px;' in winter:break
+                    header_css,_=get('/assets/sc-header.css')
+                    if b'Winter palette: ordinary pages only.' in header_css and b'class="sc-christmas-banner"' in winter and b'/assets/sc-christmas-banner.webp' in winter and b'.hero{width:100%;max-width:680px;' in winter:break
         except Exception as e:print('Waiting for deployment:',str(e),flush=True)
         time.sleep(10)
     else:raise AssertionError('UI10 not visible on public site')
@@ -90,6 +91,25 @@ def main():
                 assert page.locator('header .brand').first.evaluate("e=>getComputedStyle(e).color")=='rgb(234, 242, 255)'
                 assert page.locator('header .brand span').first.evaluate("e=>getComputedStyle(e).color")=='rgb(142, 197, 255)'
                 print('LIVE UI10 snow-blue colors PASS',flush=True)
+                def header_check(p,panem=False):
+                    assert p.locator('.sc-primary a').count()==7
+                    assert p.locator('.sc-vk-logo').evaluate("e=>getComputedStyle(e).color")==('rgb(239, 184, 102)' if panem else 'rgb(142, 197, 255)')
+                    if not panem:
+                        assert p.locator('.sc-utility').evaluate("e=>getComputedStyle(e).borderTopColor")=='rgb(51, 65, 85)'
+                        assert p.locator('.sc-primary a[href="/about.html"]').evaluate("e=>getComputedStyle(e).color")=='rgb(175, 192, 214)'
+                    for width in (320,390,768,1440):
+                        p.set_viewport_size({'width':width,'height':900})
+                        assert p.locator('header').evaluate('e=>e.scrollWidth<=e.clientWidth+1'),width
+                    print('LIVE WINTER HEADER PASS:',urlsplit(p.url).path,'Panem' if panem else 'snow-blue',flush=True)
+                page.locator('.sc-utility button').wait_for()
+                assert page.locator('.sc-utility button').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(32, 45, 64)'
+                assert page.locator('.sc-primary a[aria-current="page"]').evaluate("e=>getComputedStyle(e).color")=='rgb(234, 242, 255)'
+                header_check(page)
+                extra=ctx.new_page()
+                extra.goto(SITE+'/hunger-games.html',wait_until='domcontentloaded',timeout=60000)
+                extra.evaluate("document.documentElement.dataset.scTheme='panem'")
+                header_check(extra,True)
+                extra.close()
                 showcase=page.locator('#sc-home')
                 assert showcase.count()==1
                 assert showcase.locator('#sc-winter-title').is_visible()
@@ -172,6 +192,7 @@ def main():
                 assert page.locator('body').evaluate("e=>getComputedStyle(e).backgroundColor")=='rgb(15, 23, 34)'
                 print('LIVE UI09 ranked work link HTTP 200 and UI10 snow-blue detail PASS',flush=True)
                 page.goto(SITE+'/christmas.html',wait_until='domcontentloaded',timeout=60000)
+                header_check(page)
                 banner=page.locator('.sc-christmas-banner')
                 assert banner.count()==1 and page.locator('.tree').count()==0
                 page.wait_for_function("im=>im.complete && im.naturalWidth===1600 && im.naturalHeight===800",arg=banner.element_handle(),timeout=30000)
