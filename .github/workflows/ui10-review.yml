@@ -5,13 +5,14 @@ on:
     branches:
       - ui10-home-review
       - ui10-winter-fix-review
+      - ui10-christmas-tree-review
 
 permissions:
   contents: read
 
 jobs:
   verify:
-    if: github.ref == 'refs/heads/ui10-home-review' || github.ref == 'refs/heads/ui10-winter-fix-review'
+    if: github.ref == 'refs/heads/ui10-home-review' || github.ref == 'refs/heads/ui10-winter-fix-review' || github.ref == 'refs/heads/ui10-christmas-tree-review'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

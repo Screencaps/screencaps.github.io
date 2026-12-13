@@ -94,6 +94,11 @@ def main():
                         assert page.locator('link[href="/assets/sc-winter.css"]').count()==1
                         print('UI10 winter, mobile, exact update cards, rank, search and card navigation PASS',flush=True)
                         page.goto(origin+'/christmas.html',wait_until='domcontentloaded')
+                        assert page.locator('#pine stop').count()==3
+                        assert page.locator('#pine stop').first.get_attribute('stop-color')=='#f0f5ff'
+                        assert page.locator('#pine stop').last.get_attribute('stop-color')=='#7895b6'
+                        assert page.locator('.tree').is_visible()
+                        print('CHRISTMAS TREE silver-blue palette PASS',flush=True)
                         page.wait_for_function("document.querySelector('#total').textContent!=='—' && document.querySelectorAll('#items .item').length>0",timeout=30000)
                         assert int(page.locator('#total').inner_text())==len(records)
                         assert page.locator('#items .item').count()==len(records)
