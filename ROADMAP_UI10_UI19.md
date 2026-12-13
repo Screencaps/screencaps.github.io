@@ -10,3 +10,6 @@ UI10: зимняя палитра на обычных страницах, нов
 
 
 UI10 cinematic winter: snowy navy palette, existing chosen banner in the Christmas collection (assets/sc-christmas-banner.webp, 1600×800 WebP), without old illustrated tree, unobtrusive optional snow, responsive full image and accessible heading. Upload the asset to the review branch to trigger checks; do not merge without verified results. The artwork contains recognizable fictional characters/likenesses: third-party rights are not verified; no claim of clearance. Collection data unchanged.
+
+
+UI11 review: canonical work pages only. Responsive poster/metadata overview, readable title, compact filter chips, description section, styled existing VK links and action row. Every original card is recoverable byte-for-byte; no changes to episodes, seasons, collection content, redirects, snapshot, IDs, or source sheets. Review before merging.
