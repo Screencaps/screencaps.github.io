@@ -1,0 +1,51 @@
+name: Check existing publication timestamp precision (read only)
+on:
+  push:
+    branches:
+      - home-timestamp-probe
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Inspect public export precision without changing Sheets
+        run: |
+          python - <<'PY'
+          import ast,csv,io,re,urllib.request,urllib.parse
+          from pathlib import Path
+          src=ast.parse(Path('generate_catalog.py').read_text())
+          base=next(ast.literal_eval(n.value) for n in src.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='BASE' for t in n.targets))
+          query="select A,M,N where A is not null format M 'dd.MM.yyyy HH:mm:ss'"
+          urls={
+            'current_csv':base+'?'+urllib.parse.urlencode({'gid':0,'single':'true','output':'csv'}),
+            'pub_query_csv':base+'?'+urllib.parse.urlencode({'gid':0,'single':'true','output':'csv','tq':query}),
+            'published_gviz':base.rsplit('/',1)[0]+'/gviz/tq?'+urllib.parse.urlencode({'gid':0,'headers':1,'tqx':'out:csv','tq':query}),
+            'published_html':base+'html?'+urllib.parse.urlencode({'gid':0,'single':'true'})
+          }
+          for label,url in urls.items():
+            try:
+              req=urllib.request.Request(url,headers={'User-Agent':'SCREENCAPS read-only timestamp check'})
+              with urllib.request.urlopen(req,timeout=25) as r:
+                kind=r.headers.get('Content-Type','');raw=r.read().decode('utf-8-sig','replace')
+              if 'csv' in kind or label.endswith('csv'):
+                rows=list(csv.reader(io.StringIO(raw)))
+                print(label,'content type',kind,'rows',len(rows),'header',rows[0][:15] if rows else [])
+                if rows:
+                  headers=rows[0]
+                  if 'Дата добавления' in headers:
+                    idx=headers.index('Дата добавления')
+                    values=[x[idx] for x in rows[1:] if len(x)>idx and x[idx]]
+                    print('Date sample:',values[-5:],'has time:',sum(bool(re.search(r'\d{1,2}:\d{2}',v)) for v in values))
+              else:
+                print(label,'content type',kind,'length',len(raw),'datetime values',len(re.findall(r'\d{2}\.\d{2}\.\d{4}\s+\d{2}:\d{2}',raw)),'data-value attributes',len(re.findall(r'data-(?:value|effective-value)=',raw)))
+            except Exception as e:
+              print(label,'unavailable:',type(e).__name__,str(e)[:150])
+          PY
