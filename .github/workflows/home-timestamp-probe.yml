@@ -49,3 +49,45 @@ jobs:
             except Exception as e:
               print(label,'unavailable:',type(e).__name__,str(e)[:150])
           PY
+      - name: Check published XLSX timestamp values
+        run: |
+          python -m pip install openpyxl
+          python - <<'PY'
+          import ast,io,urllib.request,urllib.parse,zipfile
+          from pathlib import Path
+          from openpyxl import load_workbook
+          from datetime import datetime
+          src=ast.parse(Path('generate_catalog.py').read_text())
+          base=next(ast.literal_eval(n.value) for n in src.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='BASE' for t in n.targets))
+          for label,params in [('whole_xlsx',{'output':'xlsx'}),('film_xlsx',{'gid':0,'single':'true','output':'xlsx'}),('whole_ods',{'output':'ods'})]:
+            try:
+              url=base+'?'+urllib.parse.urlencode(params)
+              req=urllib.request.Request(url,headers={'User-Agent':'SCREENCAPS public timestamp check'})
+              with urllib.request.urlopen(req,timeout=40) as r:
+                raw=r.read(50000001);kind=r.headers.get('Content-Type','')
+              print(label,'type',kind,'bytes',len(raw),'zip',zipfile.is_zipfile(io.BytesIO(raw)),flush=True)
+              if len(raw)>50000000 or not zipfile.is_zipfile(io.BytesIO(raw)):continue
+              if label.endswith('ods'):
+                with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                  from xml.etree import ElementTree as ET
+                  tree=ET.fromstring(z.read('content.xml'))
+                  ns={'table':'urn:oasis:names:tc:opendocument:xmlns:table:1.0','office':'urn:oasis:names:tc:opendocument:xmlns:office:1.0'}
+                  for t in tree.findall('.//table:table',ns):
+                    name=t.attrib.get('{'+ns['table']+'}name')
+                    if name not in ('Фильмы','Сериалы','Мультфильмы','Дорамы','Мультсериалы'):continue
+                    ds=[c.attrib['{'+ns['office']+'}date-value'] for c in t.iter() if '{'+ns['office']+'}date-value' in c.attrib]
+                    print('ODS',name,'date values',len(ds),'sample',ds[-5:],flush=True)
+                continue
+              wb=load_workbook(io.BytesIO(raw),read_only=True,data_only=True)
+              print('XLSX sheets',wb.sheetnames,flush=True)
+              for ws in wb:
+                if ws.title not in ('Фильмы','Сериалы','Мультфильмы','Дорамы','Мультсериалы'):continue
+                rows=ws.values;heads=next(rows,())
+                if 'Дата добавления' not in heads:continue
+                idx=heads.index('Дата добавления')
+                dates=[row[idx] for row in rows if len(row)>idx and row[idx] is not None]
+                print(ws.title,'dates',len(dates),'with non-midnight time',sum(isinstance(d,datetime) and bool(d.hour or d.minute or d.second or d.microsecond) for d in dates),'sample',repr(dates[-5:]),flush=True)
+              wb.close()
+            except Exception as e:
+              print(label,'unavailable',type(e).__name__,str(e)[:160],flush=True)
+          PY
