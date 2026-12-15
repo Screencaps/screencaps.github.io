@@ -1,0 +1,23 @@
+name: UI29 public SEO audit (read only)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - ui29-seo-live-check
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install Pillow openpyxl playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m py_compile tests/check_live_ui26.py tests/check_live_ui27.py tests/check_live_ui28.py tests/check_live_ui29.py
+      - run: python tests/check_live_ui29.py
