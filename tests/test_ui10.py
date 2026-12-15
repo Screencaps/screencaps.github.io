@@ -76,4 +76,27 @@ class TestHome(unittest.TestCase):
             self.assertEqual([x[1] for x in chosen['work']],['S1','F8','F7','F6','F5','F4','F3','F2'])
             self.assertEqual([x[0] for x in chosen['episode']],['/episodes/E2.html','/episodes/E1.html'])
             self.assertTrue(works[0][1][FIELD].endswith('.001000'))
+    def test_legacy_display_dates(self):
+        import io
+        from datetime import datetime
+        from openpyxl import Workbook
+        from home_timestamps import attach,FIELD,matches_display
+        exact=datetime(2026,11,25,23,1,7,915000)
+        self.assertTrue(matches_display('25.11',exact))
+        self.assertTrue(matches_display('25 ноября 2026',exact))
+        self.assertTrue(matches_display('25.11.2026 23:01',exact))
+        self.assertFalse(matches_display('25 ноября 2016',exact))
+        self.assertFalse(matches_display('26.11',exact))
+        self.assertFalse(matches_display('25.11.2026 23:01:06',exact))
+        wb=Workbook();ws=wb.active;ws.title='Фильмы'
+        ws.append(['ID','Русское название','Дата добавления','Статус'])
+        ws.append(['F1','Film',exact,'Опубликовано']);ws['C2'].number_format='dd.mm'
+        buf=io.BytesIO();wb.save(buf)
+        rows=[{'ID':'F1','Русское название':'Film','Дата добавления':'25.11','Статус':'Опубликовано'}]
+        attach(rows,buf.getvalue(),'Фильмы')
+        self.assertEqual(rows[0][FIELD],exact.isoformat(timespec='microseconds'))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);(root/'films').mkdir();(root/'films/F1.html').write_text('')
+            chosen=u.choose(root,[('Фильмы',rows[0])],{}, {},[])
+            self.assertEqual(chosen['work'],[('/films/F1.html','F1','Film','25.11.2026')])
 if __name__=='__main__':unittest.main(verbosity=2)
