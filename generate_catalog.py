@@ -181,7 +181,11 @@ def read_sheet(name):
     required = {'Жанр'} if name == 'Жанры' else ({'ID серии','ID произведения','Сезон','Номер серии','Статус','Альбом ВК','Пост ВК','Дата обновления материалов'} if name == 'Серии' else {'ID','Русское название','Статус'})
     if not required.issubset(set(reader.fieldnames or [])):
         raise ValueError(f'Неверные заголовки листа: {name}')
-    return [{k:(v or '').strip() for k,v in row.items() if k is not None} for row in reader]
+    rows = [{k:(v or '').strip() for k,v in row.items() if k is not None} for row in reader]
+    if name in list(SHEETS)[:5]:
+        from home_timestamps import enrich
+        enrich(rows, BASE, SHEETS[name], name)
+    return rows
 
 def published(r): return r.get('Статус','').casefold() == 'опубликовано'
 def e(s): return escape(str(s or ''), quote=True)

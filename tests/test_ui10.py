@@ -46,4 +46,62 @@ class TestHome(unittest.TestCase):
             self.assertNotIn('id="sc-home-work"',s)
             self.assertNotIn('id="sc-home-episode"',s)
             self.assertNotIn('id="sc-popularity"',s)
+    def test_precise_timestamps(self):
+        import io
+        from datetime import datetime
+        from openpyxl import Workbook
+        from home_timestamps import attach,FIELD
+        def rows(category,entries):
+            wb=Workbook();ws=wb.active;ws.title=category
+            ws.append(['ID','Русское название','Дата добавления','Статус'])
+            result=[]
+            for ident,dt in entries:
+                ws.append([ident,ident,dt,'Опубликовано'])
+                ws.cell(ws.max_row,3).number_format='dd.mm.yyyy'
+                result.append({'ID':ident,'Русское название':ident,'Дата добавления':dt.strftime('%d.%m.%Y'),'Статус':'Опубликовано'})
+            buf=io.BytesIO();wb.save(buf)
+            attach(result,buf.getvalue(),category)
+            renamed=[dict(r,**{'Русское название':'Renamed in CSV'}) for r in result]
+            attach(renamed,buf.getvalue(),category)
+            self.assertTrue(all(r['Русское название']=='Renamed in CSV' for r in renamed))
+            self.assertEqual([r[FIELD] for r in renamed],[r[FIELD] for r in result])
+            wrong=[dict(r,**{'Дата добавления':'01.01.2000'}) for r in result]
+            with self.assertRaises(ValueError):attach(wrong,buf.getvalue(),category)
+            with self.assertRaises(ValueError):attach(result[:-1],buf.getvalue(),category)
+            return [(category,r) for r in result]
+        works=rows('Фильмы',[(f'F{i}',datetime(2026,12,13,23,33,0,i*1000)) for i in range(1,9)])
+        works+=rows('Сериалы',[('S999',datetime(2026,12,13,17,13)),('S1',datetime(2026,12,14,0,0))])
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);(root/'films').mkdir();(root/'episodes').mkdir()
+            for _,r in works:(root/'films'/f'{r["ID"]}.html').write_text('')
+            for ident in ('E1','E2'):(root/'episodes'/f'{ident}.html').write_text('')
+            updates=[{'kind':'work','href':'/films/'+r['ID']+'.html','date':r['Дата добавления'],'key':r['Дата добавления']} for _,r in reversed(works)]
+            updates += [{'kind':'episode','href':'/episodes/'+i+'.html','label':'S1 — '+i} for i in ('E2','E1')]
+            chosen=u.choose(root,works,{'Серии':[{'ID серии':i,'ID произведения':'S1'} for i in ('E1','E2')]},{i:'/episodes/'+i+'.html' for i in ('E1','E2')},updates)
+            self.assertEqual([x[1] for x in chosen['work']],['S1','F8','F7','F6','F5','F4','F3','F2'])
+            self.assertEqual([x[0] for x in chosen['episode']],['/episodes/E2.html','/episodes/E1.html'])
+            self.assertTrue(works[0][1][FIELD].endswith('.001000'))
+    def test_legacy_display_dates(self):
+        import io
+        from datetime import datetime
+        from openpyxl import Workbook
+        from home_timestamps import attach,FIELD,matches_display
+        exact=datetime(2026,11,25,23,1,7,915000)
+        self.assertTrue(matches_display('25.11',exact))
+        self.assertTrue(matches_display('25 ноября 2026',exact))
+        self.assertTrue(matches_display('25.11.2026 23:01',exact))
+        self.assertFalse(matches_display('25 ноября 2016',exact))
+        self.assertFalse(matches_display('26.11',exact))
+        self.assertFalse(matches_display('25.11.2026 23:01:06',exact))
+        wb=Workbook();ws=wb.active;ws.title='Фильмы'
+        ws.append(['ID','Русское название','Дата добавления','Статус'])
+        ws.append(['F1','Film',exact,'Опубликовано']);ws['C2'].number_format='dd.mm'
+        buf=io.BytesIO();wb.save(buf)
+        rows=[{'ID':'F1','Русское название':'Film','Дата добавления':'25.11','Статус':'Опубликовано'}]
+        attach(rows,buf.getvalue(),'Фильмы')
+        self.assertEqual(rows[0][FIELD],exact.isoformat(timespec='microseconds'))
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);(root/'films').mkdir();(root/'films/F1.html').write_text('')
+            chosen=u.choose(root,[('Фильмы',rows[0])],{}, {},[])
+            self.assertEqual(chosen['work'],[('/films/F1.html','F1','Film','25.11.2026')])
 if __name__=='__main__':unittest.main(verbosity=2)

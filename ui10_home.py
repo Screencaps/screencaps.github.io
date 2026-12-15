@@ -24,6 +24,22 @@ def esc(x):return html.escape(str(x),quote=True)
 
 def choose(root,rows,sheets,episode_pages,updates,limit=8):
     works={r['ID']:r['Русское название'] for _,r in rows}
+    from home_timestamps import FIELD,parse
+    timestamps={r['ID']:r.get(FIELD) for _,r in rows}
+    def work_key(item):
+        href=item.get('href','')
+        ident=href.removeprefix('/films/').removesuffix('.html')
+        dt=parse(timestamps.get(ident) or item.get('key') or item.get('date'))
+        return (dt.isoformat(timespec='microseconds') if dt else '',href)
+    # Build work candidates from the existing history plus any exact XLSX dates
+    # not representable by legacy CSV display formats; never modify the history.
+    work_items={x['href']:x for x in updates if x.get('kind')=='work'}
+    for ident,value in timestamps.items():
+        href='/films/'+ident+'.html'
+        if value and href not in work_items:
+            dt=parse(value)
+            work_items[href]={'kind':'work','href':href,'date':dt.strftime('%d.%m.%Y')}
+    updates=sorted(work_items.values(),key=work_key,reverse=True)+[x for x in updates if x.get('kind')!='work']
     ep_parents={}
     for ep in sheets.get('Серии',[]):
         eid=ep.get('ID серии')

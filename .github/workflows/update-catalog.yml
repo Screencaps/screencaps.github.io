@@ -30,7 +30,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install image processing library
-        run: python -m pip install Pillow
+        run: python -m pip install Pillow openpyxl
 
       - name: Restore poster cache
         uses: actions/cache@v5
