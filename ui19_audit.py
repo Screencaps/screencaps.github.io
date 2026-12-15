@@ -77,7 +77,7 @@ def audit(root):
             if n>1:issue('warning','duplicate_id',rel,ident)
         for level,code,value in h.bad:issue(level,code,rel,value)
         robots=' '.join(h.meta.get('robots',[])).lower()
-        if rel in PRIVATE and 'noindex' not in robots:issue('error','private_noindex',rel)
+        if (rel in PRIVATE or rel=='offline.html') and 'noindex' not in robots:issue('error','private_noindex',rel)
         canon[rel]=(h.canonical,robots,h.meta.get('og:url',[]))
         share=rel in SHARE_ROOTS or rel.startswith(('films/','episodes/'))
         if share:
