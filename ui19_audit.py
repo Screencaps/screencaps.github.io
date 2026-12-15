@@ -54,7 +54,7 @@ def audit(root):
     def issue(level,code,source,value=''):
         key=level+':'+code;issues[key]+=1
         if len(examples[key])<25:examples[key].append({'page':source,'value':str(value)[:300]})
-    for p in targets(root):
+    for p in [*targets(root),*sorted(root.glob('collection-*.html'))]:
         rel=p.relative_to(root).as_posix();base=SITE+('/' if rel=='index.html' else '/'+rel)
         h=Page();h.feed(p.read_text(encoding='utf-8'));h.close()
         pages[rel]=set(h.ids);counts['html_pages']+=1
