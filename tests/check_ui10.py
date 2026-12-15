@@ -27,13 +27,12 @@ def main():
         assert all((root/r['href'].split('#')[0].lstrip('/')).is_file() for r in records)
         expected=home.choose(root,rows,sheets,episode_pages,updates)
         from home_timestamps import FIELD
-        # Reconcile the shelf independently against the precise timestamps of every dated work.
+        # Reconcile against all exact source timestamps, including legacy display dates.
         by_id={r['ID']:r for _,r in rows}
-        dated=[x for x in updates if x['kind']=='work']
-        assert all(FIELD in by_id[x['href'][7:-5]] for x in dated)
-        order=sorted(dated,key=lambda x:(by_id[x['href'][7:-5]][FIELD],x['href']),reverse=True)[:8]
-        assert [x[0] for x in expected['work']]==[x['href'] for x in order]
-        print('HOME EXACT TIMESTAMP PASS:',[(x['href'],by_id[x['href'][7:-5]][FIELD]) for x in order],flush=True)
+        assert all(FIELD in by_id[x['href'][7:-5]] for x in updates if x['kind']=='work')
+        order=sorted(((r[FIELD],'/films/'+r['ID']+'.html') for _,r in rows if r.get(FIELD)),reverse=True)[:8]
+        assert [x[0] for x in expected['work']]==[href for _,href in order]
+        print('HOME EXACT TIMESTAMP PASS:',[(href,stamp) for stamp,href in order],flush=True)
         original(root,rows,sheets,episode_pages,updates,poster_for)
         after=path.read_bytes()
         assert audit.snapshot(root)==protection
