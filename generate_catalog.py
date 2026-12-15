@@ -573,6 +573,8 @@ def build(sheets, template):
     apply_preferences(OUT, (ROOT/'ui27_preferences.js').read_text(encoding='utf-8'))
     from ui28_pwa import apply_pwa
     apply_pwa(OUT, (ROOT/'ui28_pwa.js').read_text(encoding='utf-8'), (ROOT/'ui28_sw.js').read_text(encoding='utf-8'))
+    from ui29_seo import apply_seo
+    apply_seo(OUT)
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
