@@ -26,6 +26,13 @@ def main():
         assert len(records)>0 and len({r['href'] for r in records})==len(records)
         assert all((root/r['href'].split('#')[0].lstrip('/')).is_file() for r in records)
         expected=home.choose(root,rows,sheets,episode_pages,updates)
+        from home_timestamps import FIELD
+        # Reconcile against all exact source timestamps, including legacy display dates.
+        by_id={r['ID']:r for _,r in rows}
+        assert all(FIELD in by_id[x['href'][7:-5]] for x in updates if x['kind']=='work')
+        order=sorted(((r[FIELD],'/films/'+r['ID']+'.html') for _,r in rows if r.get(FIELD)),reverse=True)[:8]
+        assert [x[0] for x in expected['work']]==[href for _,href in order]
+        print('HOME EXACT TIMESTAMP PASS:',[(href,stamp) for stamp,href in order],flush=True)
         original(root,rows,sheets,episode_pages,updates,poster_for)
         after=path.read_bytes()
         assert audit.snapshot(root)==protection

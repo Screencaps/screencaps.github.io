@@ -76,12 +76,17 @@ def validate_rank(report,start,end):
     original=p.apply_popularity
     real_open=urllib.request.urlopen
     allowed={str(x) for x in gen.SHEETS.values()}|{str(gen.COMBINED_GID),str(gen.SPECIAL_GID)}
+    allowed_xlsx={str(gen.SHEETS[name]) for name in list(gen.SHEETS)[:5]}
     def read_only(req,*a,**kw):
         url=req.full_url if hasattr(req,'full_url') else str(req)
         q=parse_qs(urlsplit(url).query)
         method=req.get_method() if hasattr(req,'get_method') else 'GET'
-        if method!='GET' or url.split('?',1)[0]!=gen.BASE or q.get('output')!=['csv'] or q.get('gid',[''])[0] not in allowed:
-            raise AssertionError('Network outside published CSV allowlist')
+        csv_ok=q.get('output')==['csv'] and q.get('gid',[''])[0] in allowed
+        xlsx_ok=(set(q)=={'gid','single','output'} and q.get('output')==['xlsx']
+                 and q.get('single')==['true'] and len(q.get('gid',[]))==1
+                 and q['gid'][0] in allowed_xlsx)
+        if method!='GET' or url.split('?',1)[0]!=gen.BASE or not (csv_ok or xlsx_ok):
+            raise AssertionError('Network outside published read-only export allowlist')
         return real_open(req,*a,**kw)
     checked=[]
     def verify(root,rows,sheets,episode_pages,transferred,poster_for=None):
