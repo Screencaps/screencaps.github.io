@@ -77,15 +77,19 @@ def attach(rows,raw,name):
             csv_rows[ident]=row
         if set(records)!=set(csv_rows):raise ValueError('CSV/XLSX published IDs differ: '+name)
         staged={}
+        title_differences=[]
         for ident,row in csv_rows.items():
             title,exact=records[ident]
-            title_ok=title==row.get('Русское название')
-            date_ok=matches_display(row.get('Дата добавления'),exact)
-            if not title_ok or not date_ok:
-                # Public work IDs and dates only; never print titles or other cells.
-                print('HOME TIMESTAMP MISMATCH:',name,ident,'title_ok',title_ok,'date_ok',date_ok,'CSV date',repr(row.get('Дата добавления')),'XLSX date',repr(exact),flush=True)
-                raise ValueError('CSV/XLSX identity or date mismatch: '+name+' '+ident)
+            # Stable, unique published catalog IDs join the two exports.
+            # A renamed or differently formatted title is not a timestamp conflict:
+            # never copy title or any other metadata from the XLSX export.
+            if title!=row.get('Русское название'):title_differences.append(ident)
+            if not matches_display(row.get('Дата добавления'),exact):
+                print('HOME TIMESTAMP DATE MISMATCH:',name,ident,'CSV date',repr(row.get('Дата добавления')),'XLSX date',repr(exact),flush=True)
+                raise ValueError('CSV/XLSX date mismatch: '+name+' '+ident)
             if exact:staged[ident]=exact.isoformat(timespec='microseconds')
+        if title_differences:
+            print('HOME TIMESTAMP TITLE DIFFERENCES:',name,len(title_differences),'IDs',title_differences[:20],'; source CSV titles retained; IDs and dates verified',flush=True)
         for ident,value in staged.items():csv_rows[ident][FIELD]=value
         print('HOME TIMESTAMPS:',name,len(staged),'of',len(csv_rows),'published works; exact source matched',flush=True)
         return rows
