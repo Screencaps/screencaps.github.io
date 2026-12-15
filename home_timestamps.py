@@ -79,7 +79,11 @@ def attach(rows,raw,name):
         staged={}
         for ident,row in csv_rows.items():
             title,exact=records[ident]
-            if title!=row.get('Русское название') or not matches_display(row.get('Дата добавления'),exact):
+            title_ok=title==row.get('Русское название')
+            date_ok=matches_display(row.get('Дата добавления'),exact)
+            if not title_ok or not date_ok:
+                # Public work IDs and dates only; never print titles or other cells.
+                print('HOME TIMESTAMP MISMATCH:',name,ident,'title_ok',title_ok,'date_ok',date_ok,'CSV date',repr(row.get('Дата добавления')),'XLSX date',repr(exact),flush=True)
                 raise ValueError('CSV/XLSX identity or date mismatch: '+name+' '+ident)
             if exact:staged[ident]=exact.isoformat(timespec='microseconds')
         for ident,value in staged.items():csv_rows[ident][FIELD]=value
