@@ -61,8 +61,13 @@ class TestHome(unittest.TestCase):
                 result.append({'ID':ident,'Русское название':ident,'Дата добавления':dt.strftime('%d.%m.%Y'),'Статус':'Опубликовано'})
             buf=io.BytesIO();wb.save(buf)
             attach(result,buf.getvalue(),category)
-            wrong=[dict(r,**{'Русское название':'Wrong'}) for r in result]
+            renamed=[dict(r,**{'Русское название':'Renamed in CSV'}) for r in result]
+            attach(renamed,buf.getvalue(),category)
+            self.assertTrue(all(r['Русское название']=='Renamed in CSV' for r in renamed))
+            self.assertEqual([r[FIELD] for r in renamed],[r[FIELD] for r in result])
+            wrong=[dict(r,**{'Дата добавления':'01.01.2000'}) for r in result]
             with self.assertRaises(ValueError):attach(wrong,buf.getvalue(),category)
+            with self.assertRaises(ValueError):attach(result[:-1],buf.getvalue(),category)
             return [(category,r) for r in result]
         works=rows('Фильмы',[(f'F{i}',datetime(2026,12,13,23,33,0,i*1000)) for i in range(1,9)])
         works+=rows('Сериалы',[('S999',datetime(2026,12,13,17,13)),('S1',datetime(2026,12,14,0,0))])
