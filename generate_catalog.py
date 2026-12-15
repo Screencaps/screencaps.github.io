@@ -569,6 +569,8 @@ def build(sheets, template):
     apply_orders(OUT, rows, sheets['Серии'], episode_pages, combined_aliases, special_groups, vk_urls, material_ready, (ROOT/'ui25_orders.js').read_text(encoding='utf-8'))
     from ui26_people import apply_people
     apply_people(OUT, rows, poster_for, (ROOT/'ui26_people.js').read_text(encoding='utf-8'))
+    from ui27_preferences import apply_preferences
+    apply_preferences(OUT, (ROOT/'ui27_preferences.js').read_text(encoding='utf-8'))
     print(f'Generated {len(rows)} works and {episode_count} episodes, {len(urls)} sitemap URLs')
     print('Published special episodes:', sum(len(items) for groups in special_groups.values() for items in groups.values()))
 
