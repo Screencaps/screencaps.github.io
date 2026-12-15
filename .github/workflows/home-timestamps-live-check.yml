@@ -1,6 +1,9 @@
 name: Live precise recent shelf (read only)
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - home-timestamps-live-check
 permissions:
   contents: read
 jobs:
