@@ -32,7 +32,7 @@ def browser_check(root,add):
             assert obj['itemListElement'][-1]['item']==u.absolute(rel)
             for w in (320,390,768,1440):
                 p.set_viewport_size({'width':w,'height':900})
-                assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(rel,w)
+                assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(rel,w,p.evaluate("""()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>[e.tagName,e.id,String(e.className),Math.round(e.getBoundingClientRect().right)])"""))
         p.goto(origin+'/',wait_until='domcontentloaded')
         assert json.loads(p.locator('script[data-sc-seo]').text_content())['@type']=='WebSite'
         assert p.locator('#sc-home-work .sc-home-card').count()==8

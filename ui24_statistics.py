@@ -42,6 +42,16 @@ CSS="""/* UI24 isolated statistics page. */
 #sc-statistics .sc-stat-series-list{max-height:450px;overflow:auto}
 #sc-statistics [hidden]{display:none!important}
 @media(max-width:700px){#sc-statistics .sc-stat-charts{grid-template-columns:minmax(0,1fr)}#sc-statistics .sc-stat-controls>*{flex:1 1 100%}}
+/* Constrain intrinsic grid/table widths on narrow screens without hiding content. */
+@media(max-width:700px){
+ #sc-statistics{box-sizing:border-box;width:100%;grid-template-columns:minmax(0,1fr)}
+ #sc-statistics .sc-stat-intro,#sc-statistics .sc-stat-section,#sc-statistics .sc-stat-kpis,#sc-statistics .sc-stat-kpi,#sc-statistics .sc-stat-bars,#sc-statistics .sc-stat-series-list{box-sizing:border-box;min-width:0;max-width:100%}
+ #sc-statistics .sc-stat-kpi{grid-template-columns:minmax(0,1fr)}
+ #sc-statistics table{width:100%;max-width:100%;table-layout:fixed}
+ #sc-statistics th,#sc-statistics td,#sc-statistics td a,#sc-statistics .sc-stat-row>*{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+ #sc-statistics th:first-child{width:45%}
+ #sc-statistics .sc-stat-row{grid-template-columns:minmax(0,1fr) minmax(0,auto)}
+}
 """
 def esc(x):return html.escape(str(x),quote=True)
 def one(s,a,b):
