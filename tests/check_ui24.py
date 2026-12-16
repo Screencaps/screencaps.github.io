@@ -63,6 +63,13 @@ def browser_check(root,data):
         p=nojs.new_page();p.goto(origin+'/statistics.html',wait_until='domcontentloaded')
         assert p.locator('#sc-stat-series tr').count()==len(data['views']['']['series'])
         assert p.locator('[data-stat-chart="categories"] .sc-stat-row').count()==5
+        for width in (320,390,768,1440):
+            p.set_viewport_size({'width':width,'height':900})
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(width,p.evaluate("""()=>[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,12).map(e=>[e.tagName,e.id,String(e.className),Math.round(e.getBoundingClientRect().right)])"""))
+        # Stress long titles and large numbers in a disposable browser DOM only.
+        p.set_viewport_size({'width':320,'height':900})
+        p.locator('#sc-stat-series tr').first.evaluate("r=>{r.cells[0].querySelector('a').textContent='ОченьДлинноеНазвание'.repeat(20);r.cells[1].textContent='123456789012345 / 123456789012345'}")
+        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
         nojs.close();browser.close()
     print('UI24 BROWSER PASS: six category views, all dimensions, 54 timeline combinations, search/reset, four widths, no-JS tables and no Google Sheets requests',flush=True)
 def main():
