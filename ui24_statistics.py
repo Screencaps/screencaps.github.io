@@ -108,8 +108,8 @@ def calculate(rows,episodes,episode_pages,aliases,special_groups,updates,vk_urls
             serial[parent][3]+=1;ready_paths[cat].add(href)
         if material_ready(ep):albums[cat].update(album_keys(ep.get('Альбом ВК'),vk_urls))
     for parent,groups in special_groups.items():
-        if parent not in serial:raise ValueError('UI24 invalid special parent')
-        cat=serial[parent][0]
+        if parent not in by_id:raise ValueError('UI24 invalid special parent')
+        cat=by_id[parent][0]
         for items in groups.values():
             for r in items:
                 specials[cat]+=1;albums[cat].update(album_keys(r.get('Альбом ВК'),vk_urls))
