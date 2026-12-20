@@ -58,7 +58,7 @@ def records(rows,sheets,special_groups,material_ready,vk_urls):
           'genres':tokens(r.get('Жанры')),'countries':tokens(r.get('Страна')),
           'directors':tokens(r.get('Режиссёр')),
           'identity':(norm(r.get('Оригинальное название') or title),y),
-          'ready':ident in available if cat in SERIES else bool(vk_urls(r.get('Альбом ВК','')) or vk_urls(r.get('Пост ВК','')))}
+          'ready':ident in available or (cat not in SERIES and bool(vk_urls(r.get('Альбом ВК','')) or vk_urls(r.get('Пост ВК',''))))}
     return result
 
 def similarity(a,b):
