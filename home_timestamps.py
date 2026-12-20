@@ -4,7 +4,7 @@ Only the work shelf uses these values. No writes or new credentials.
 import io
 import re
 import urllib.request
-from datetime import date,datetime
+from datetime import date,datetime,timedelta
 from urllib.parse import urlencode
 
 FIELD='_sc_added_timestamp'
@@ -45,10 +45,15 @@ def matches_display(value,exact):
         if m and m[2] in months:
             return (int(m[1]),months.index(m[2])+1,int(m[3]))==(exact.day,exact.month,exact.year)
         return False
+    # Published CSV may truncate or round to the nearest displayed second.
+    # Keep the exact XLSX value for ordering, including across midnight.
+    if re.search(r':\d{2}:\d{2}\Z',raw):
+        truncated=exact.replace(microsecond=0)
+        rounded=truncated+timedelta(seconds=1) if exact.microsecond>=500000 else truncated
+        return shown in (truncated,rounded)
     if shown.date()!=exact.date():return False
     if ':' not in raw:return True
     if re.search(r':\d{2}\.\d+\Z',raw):return shown==exact
-    if re.search(r':\d{2}:\d{2}\Z',raw):return shown==exact.replace(microsecond=0)
     return shown==exact.replace(second=0,microsecond=0)
 
 def published(value):
