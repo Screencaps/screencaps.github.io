@@ -51,8 +51,14 @@ def special_material_keys(raw, kind):
     return keys
 
 
+def annual_special_parent(category, row):
+    return category == 'Фильмы' and (row.get('Русское название'), row.get('Оригинальное название')) in {
+        ('Евровидение', 'Eurovision Song Contest'), ('Оскар', 'The Academy Awards')}
+
+
 def special_plan(sheets, rows):
     parents = {r['ID']: c for c,r in rows}
+    annual = {r['ID'] for c,r in rows if annual_special_parent(c,r)}
     ids = set(parents) | {r.get('ID серии','') for r in sheets['Серии']}
     used = {}
     transferred = {}
@@ -72,7 +78,7 @@ def special_plan(sheets, rows):
         ident = r.get('ID спецвыпуска','')
         parent = r.get('ID произведения','')
         if parent not in parents: continue
-        if parents[parent] not in {'Сериалы','Дорамы','Мультсериалы'}:
+        if parents[parent] not in {'Сериалы','Дорамы','Мультсериалы'} and parent not in annual:
             raise ValueError(f'Некорректная родительская карточка спецвыпуска: {parent}')
         if not re.fullmatch(r'[A-Za-z0-9_-]{1,150}',ident) or ident in ids or not r.get('Русское название'):
             raise ValueError(f'Некорректный или повторный ID спецвыпуска: {ident}')
@@ -82,6 +88,8 @@ def special_plan(sheets, rows):
             raise ValueError(f'Некорректный порядок спецвыпуска: {ident}')
         positions.add((parent,season,order))
         source = r.get('Исходный ID серии','')
+        if parent in annual and (season != 0 or source or r.get('Тип материала') != 'Ежегодный выпуск'):
+            raise ValueError(f'Некорректный ежегодный выпуск: {ident}')
         if source:
             matches = episodes.get(source, [])
             if len(matches) != 1 or source in transferred:
@@ -470,6 +478,8 @@ def build(sheets, template):
             if not groups: body+='<p>Серии пока не добавлены.</p>' 
         else:
             body+='<h3>Материалы ВКонтакте</h3>'+vk_link(r.get('Альбом ВК',''),'Фотоальбом ВКонтакте')+vk_link(r.get('Пост ВК',''),'Публикация ВКонтакте')
+            if ident in special_groups:
+                body += special_section(ident,0,special_groups[ident][0])
         body+='<p><a class="vk" id="orderFilm" href="https://vk.me/screencaps" target="_blank" rel="noopener noreferrer">Заказать кадры</a></p>'
         body+='<p><button type="button" onclick="navigator.clipboard.writeText(location.origin+location.pathname).then(()=>this.textContent=\'Ссылка скопирована\').catch(()=>prompt(\'Ссылка\',location.origin+location.pathname))">Скопировать ссылку на карточку</button></p></article></section></main>'
         (OUT/path).write_text(h+body+footer+banner+'</body></html>',encoding='utf-8')

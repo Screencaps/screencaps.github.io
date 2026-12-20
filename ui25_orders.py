@@ -88,6 +88,8 @@ def build_data(rows,episodes,episode_pages,aliases,special_groups,vk_urls,materi
     if set(seen)!=set(episode_pages):raise ValueError('UI25 episode coverage mismatch')
     for parent,groups in special_groups.items():
         works[parent]['specials']=sum(len(items) for items in groups.values())
+        if works[parent]['category'] not in SERIAL and works[parent]['specials']:
+            works[parent]['ready']=True
     for w in works.values():
         w['episodes'].sort(key=lambda e:(e[0],e[1]))
         if len({(e[0],e[1]) for e in w['episodes']})!=len(w['episodes']):raise ValueError('UI25 duplicate episode position')

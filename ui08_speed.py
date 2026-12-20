@@ -55,6 +55,9 @@ def snapshot(rows,sheets,vk_urls):
         if keys:
             ready.add(ident)
             albums.update(keys)
+    for r in sheets.get('Специальные выпуски', []):
+        if r.get('Статус','').strip().lower() == 'опубликовано' and r.get('ID произведения') in parents:
+            albums.update(album_keys(r.get('Альбом ВК','')))
     stats=[['Всего произведений',len(works)],['Загружено серий',len(ready)],['Фильмов',counts['Фильмы']],
            ['Сериалов',counts['Сериалы']],['Мультфильмов',counts['Мультфильмы']],['Мультсериалов',counts['Мультсериалы']],
            ['Дорам',counts['Дорамы']],['Фотоальбомов',len(albums)]]
