@@ -53,7 +53,8 @@ def special_material_keys(raw, kind):
 
 def annual_special_parent(category, row):
     return category == 'Фильмы' and (row.get('Русское название'), row.get('Оригинальное название')) in {
-        ('Евровидение', 'Eurovision Song Contest'), ('Оскар', 'The Academy Awards')}
+        ('Евровидение', 'Eurovision Song Contest'), ('Оскар', 'The Academy Awards'),
+        ('Грэмми', 'Grammy Awards')}
 
 
 def special_plan(sheets, rows):
