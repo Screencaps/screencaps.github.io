@@ -61,6 +61,12 @@
         "Фильмы",
         "Harry Potter and the Goblet of Fire",
         "2005"
+      ],
+      [
+        "F01533",
+        "Фильмы",
+        "Fantastic Beasts and Where to Find Them",
+        "2016"
       ]
     ]
   },
@@ -552,6 +558,42 @@
         "Мультсериалы",
         "What If...?",
         "2021"
+      ],
+      [
+        "F01392",
+        "Фильмы",
+        "X-Men: Apocalypse",
+        "2016"
+      ],
+      [
+        "F01424",
+        "Фильмы",
+        "Spider-Man",
+        "2002"
+      ],
+      [
+        "F01428",
+        "Фильмы",
+        "Spider-Man 3",
+        "2007"
+      ],
+      [
+        "F01437",
+        "Фильмы",
+        "Spider-Man 2",
+        "2004"
+      ],
+      [
+        "F01478",
+        "Фильмы",
+        "Guardians of the Galaxy Vol. 2",
+        "2017"
+      ],
+      [
+        "F01504",
+        "Фильмы",
+        "Logan",
+        "2017"
       ]
     ]
   },
@@ -959,6 +1001,18 @@
         "Мультсериалы",
         "Harley Quinn",
         "2019"
+      ],
+      [
+        "F01383",
+        "Фильмы",
+        "Suicide Squad",
+        "2016"
+      ],
+      [
+        "F01585",
+        "Фильмы",
+        "Wonder Woman",
+        "2017"
       ]
     ]
   },
@@ -1810,6 +1864,66 @@
         "Сериалы",
         "Wizards Beyond Waverly Place",
         "2024"
+      ],
+      [
+        "F01378",
+        "Фильмы",
+        "The Santa Clause",
+        "1994"
+      ],
+      [
+        "F01448",
+        "Фильмы",
+        "The Jungle Book",
+        "2016"
+      ],
+      [
+        "F01456",
+        "Фильмы",
+        "Prince of Persia: The Sands of Time",
+        "2010"
+      ],
+      [
+        "F01481",
+        "Фильмы",
+        "Descendants 2",
+        "2017"
+      ],
+      [
+        "F01498",
+        "Фильмы",
+        "Beauty and the Beast",
+        "2017"
+      ],
+      [
+        "F01539",
+        "Фильмы",
+        "Saving Mr. Banks",
+        "2013"
+      ],
+      [
+        "F01545",
+        "Фильмы",
+        "Alice Through the Looking Glass",
+        "2016"
+      ],
+      [
+        "F01559",
+        "Фильмы",
+        "Freaky Friday",
+        "1976"
+      ],
+      [
+        "F01586",
+        "Фильмы",
+        "Pirates of the Caribbean: Dead Men Tell No Tales",
+        "2017"
+      ],
+      [
+        "M00195",
+        "Мультфильмы",
+        "Lady and the Tramp",
+        "1955"
       ]
     ]
   },
