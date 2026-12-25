@@ -3,7 +3,7 @@ name: Update SCREENCAPS Catalog
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '23 1-23/2 * * *'
   push:
     branches:
       - main
@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   build:
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -66,6 +67,7 @@ jobs:
           path: './public'
 
   deploy:
+    timeout-minutes: 15
     needs: build
     runs-on: ubuntu-latest
     environment:
