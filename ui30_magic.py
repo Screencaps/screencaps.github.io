@@ -132,7 +132,7 @@ html[data-sc-magic="on"]:not([data-sc-pref-theme]) #cards .movie{color:#f2eee5}
 @media(max-width:850px){.sc-magic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.sc-magic-hero,#sc-home .sc-magic-hero.sc-home-intro{min-height:340px;padding:24px 18px;background-image:linear-gradient(90deg,#08101add,#08101aaa),url('/assets/sc-magic-banner.webp');background-position:62% center;border-radius:14px}.sc-magic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sc-theme .sc-magic-card .sc-magic-card-copy{padding:11px}.sc-magic-heading{align-items:flex-start}}
 """
-FESTIVE_LINK='<link rel="stylesheet" href="/assets/sc-magic-festive.css">'
+FESTIVE_LINK='<link rel="stylesheet" href="/assets/sc-magic-festive.css?v=20261226-2">'
 FESTIVE_CSS=r"""
 /* Christmas at Hogwarts: equal covers and a shared, accessible winter palette. */
 #sc-collections .sc-cover-frame{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;flex:none;background:#101b2a}
@@ -173,7 +173,16 @@ html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(.panel,.movie
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(button,input,select){background:#22343d;color:#f8f2e7;border-color:#657178}
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(button.active,button:hover){background:#394839;border-color:#e9c989}
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main a:not(.vk){color:#efd49c}
-html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main .sc-magic-button{color:#14232e}
+/* Keep the gold CTA readable even when the global link palette is active. */
+.sc-magic-hero .sc-magic-actions a.sc-magic-button,
+.sc-magic-hero .sc-magic-actions a.sc-magic-button:visited{
+  color:#14232e!important;background:#e8c887!important;border-color:#e8c887!important;text-shadow:none!important;
+}
+.sc-magic-hero .sc-magic-actions a.sc-magic-button:hover,
+.sc-magic-hero .sc-magic-actions a.sc-magic-button:focus-visible,
+.sc-magic-hero .sc-magic-actions a.sc-magic-button:active{
+  color:#14232e!important;background:#fff0c8!important;border-color:#fff0c8!important;
+}
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main a.vk{background:#29496d;color:#eaf2ff}
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) footer{background:#101f29;border-top:1px solid #796b4f;color:#c6d3db}
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) footer a{color:#e9c989}
@@ -198,7 +207,7 @@ JS=r"""
 ;(()=>{'use strict';
 const key='screencaps-magic-theme-v1';
 function setup(){
-  if(!document.querySelector('link[href="/assets/sc-winter.css"],link[href="/assets/sc-magic-festive.css"]')||location.pathname==='/hunger-games.html')return;
+  if(!document.querySelector('link[href="/assets/sc-winter.css"],link[href^="/assets/sc-magic-festive.css"]')||location.pathname==='/hunger-games.html')return;
   const html=document.documentElement;
   let active=true;try{active=localStorage.getItem(key)!=='off'}catch(e){}
   const b=document.createElement('button');b.type='button';b.id='sc-magic-toggle';
