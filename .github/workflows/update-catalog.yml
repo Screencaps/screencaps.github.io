@@ -3,7 +3,7 @@ name: Update SCREENCAPS Catalog
 on:
   workflow_dispatch:
   schedule:
-    - cron: '23 1-23/2 * * *'
+    - cron: '13,43 * * * *'
   push:
     branches:
       - main
