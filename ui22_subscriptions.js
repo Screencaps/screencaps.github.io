@@ -1,6 +1,10 @@
 /* UI22 extension inside existing library closure. Local-only state. */
 const subKey='sc_subscriptions_v1',subMax=100000,subEventKey=/^[a-f0-9]{24}$/;
-let subFailure=false,subRaw=null,subMemory=[],subIndex=null,subPromise=null,subError='',subLimit=40;
+let subFailure=false,subRaw=null,subMemory=[],subIndex=new Map(),subPromise=null,subError='',subLimit=40;
+let subLoaded=new Set(),subFull=false;
+const subBucket=id=>[...canonical(id)].reduce((n,c,i)=>n+(i+1)*c.charCodeAt(0),0)%64;
+const subBuckets=ids=>[...new Set(ids.map(canonical).filter(id=>byId.has(id)).map(subBucket))];
+const subReady=state=>subFull||subBuckets(state.map(r=>r.id)).every(b=>subLoaded.has(b));
 const subPage=!!libPage;
 function subValidate(value){
  if(!Array.isArray(value)||value.length>libLimit)throw Error('Недопустимый список подписок');
@@ -52,19 +56,41 @@ function subParseIndex(obj){
  }
  return byWork;
 }
-async function subLoad(){
- if(subIndex)return subIndex;
- if(subPromise)return subPromise;
+async function subFetch(path){
+ const r=await fetch(path,{cache:'no-cache',credentials:'same-origin'});
+ if(!r.ok)throw Error('HTTP '+r.status);
+ return subParseIndex(await r.json());
+}
+async function subLoad(extra=[]){
+ const ids=[...subRead().map(r=>r.id),...extra];
+ const needed=subBuckets(ids).filter(b=>!subLoaded.has(b));
+ if(subFull||!needed.length)return subIndex;
+ if(subPromise){const result=await subPromise;return result?subLoad(extra):null}
  subError='';
  subPromise=(async()=>{
-  const r=await fetch('/assets/sc-subscription-feed.json',{cache:'no-cache',credentials:'same-origin'});
-  if(!r.ok)throw Error('HTTP '+r.status);
-  subIndex=subParseIndex(await r.json());return subIndex;
+  // Small personal libraries download only their buckets. Large ones use the
+  // compatible full feed rather than making many HTTP requests.
+  if(needed.length<=8){
+   try{
+    const chunks=await Promise.all(needed.map(async b=>{
+     const map=await subFetch('/assets/sc-subscription-shards/'+b+'.json');
+     if([...map.keys()].some(id=>subBucket(id)!==b))throw Error('Неверная часть ленты');
+     return [b,map];
+    }));
+    for(const [b,map] of chunks){
+     for(const [id,list] of map)subIndex.set(id,list);
+     subLoaded.add(b);
+    }
+    return subIndex;
+   }catch{/* Old deployments or unavailable shards: use validated full feed. */}
+  }
+  subIndex=await subFetch('/assets/sc-subscription-feed.json');subFull=true;
+  return subIndex;
  })().catch(()=>{subError='Не удалось загрузить историю обновлений. Повторите попытку при посещении сайта.';return null}).finally(()=>{subPromise=null});
  return subPromise;
 }
 function subEvents(state){
- if(!subIndex)return [];
+ if(!subReady(state))return [];
  return state.flatMap(r=>{
   const seen=new Set(r.seen);
   return (subIndex.get(r.id)||[]).map(e=>({...e,unread:!seen.has(e.key)}));
@@ -87,7 +113,7 @@ async function subToggle(id){
  if(subFailure){subStatus('Не удалось изменить подписки: хранилище недоступно.');return}
  if(state.some(r=>r.id===id)){subWrite(state.filter(r=>r.id!==id));return}
  if(!byId.has(id))return;
- const index=await subLoad();
+ const index=await subLoad([id]);
  if(!index){subStatus(subError);return}
  state=subRead();if(subFailure){subStatus('Не удалось сохранить подписки.');return}
  if(state.some(r=>r.id===id))return;
@@ -96,11 +122,11 @@ async function subToggle(id){
  subWrite([...state,{id,at:Date.now(),seen:(index.get(id)||[]).map(e=>e.key)}]);
 }
 function subMark(id,key){
- const state=subRead();if(subFailure||!subIndex)return;
+ const state=subRead();if(subFailure||!subReady(state))return;
  const updates=state.map(r=>r.id===id?{...r,seen:[...new Set([...r.seen,key])]}:r);subWrite(updates);
 }
 function subMarkAll(){
- const state=subRead();if(subFailure||!subIndex)return;
+ const state=subRead();if(subFailure||!subReady(state))return;
  subWrite(state.map(r=>({...r,seen:[...new Set([...r.seen,...(subIndex.get(r.id)||[]).map(e=>e.key)])]})));
 }
 function subNav(){
@@ -112,7 +138,7 @@ function subNav(){
 }
 function subRender(state,events){
  const badges=document.querySelectorAll('[data-sc-sub-badge]');
- const unread=events.filter(e=>e.unread).length,unavailable=subFailure||(state.length&&!subIndex);
+ const unread=events.filter(e=>e.unread).length,unavailable=subFailure||!subReady(state);
  for(const b of badges){b.textContent=unavailable?'…':String(unread);b.parentElement.setAttribute('aria-label',unavailable?'Мои подписки, обновления недоступны':'Мои подписки, непрочитанных: '+unread)}
  document.querySelectorAll('[data-sc-sub]').forEach(b=>subPaint(b,state));
  const list=document.getElementById('sc-sub-list'),feed=document.getElementById('sc-sub-feed');if(!list||!feed)return;
@@ -141,7 +167,7 @@ function subRender(state,events){
 }
 function subRefresh(){
  const state=subRead();subRender(state,subEvents(state));
- if(!subFailure&&state.length&&!subIndex&&!subPromise&&!subError)subLoad().then(()=>{const x=subRead();subRender(x,subEvents(x))});
+ if(!subFailure&&state.length&&!subReady(state)&&!subPromise&&!subError)subLoad().then(result=>{if(result)subRefresh();else{const x=subRead();subRender(x,subEvents(x))}});
 }
 const subOldCard=window.scLibraryCard;
 window.scLibraryCard=function(a,id){
@@ -166,5 +192,5 @@ function subInit(){
  subRefresh();
 }
 document.addEventListener('DOMContentLoaded',subInit);
-window.addEventListener('pageshow',e=>{if(e.persisted){subIndex=null;subError=''}subRefresh()});
+window.addEventListener('pageshow',e=>{if(e.persisted){subIndex=new Map();subLoaded.clear();subFull=false;subError=''}subRefresh()});
 window.addEventListener('storage',e=>{if(e.key===subKey||e.key===null)subRefresh()});

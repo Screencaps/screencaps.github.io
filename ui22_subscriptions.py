@@ -47,6 +47,19 @@ def event_index(rows,episodes,episode_pages,items):
                 events.setdefault(key,event)
     return {'schema':1,'events':sorted(events.values(),key=lambda e:(e[2],e[0],e[1]),reverse=True)}
 
+# Keep schema-1 event keys and the old endpoint for cached clients.
+# Buckets are deterministic for ASCII catalogue IDs; canonical legacy ID matches the client.
+SUB_BUCKETS=64
+def subscription_bucket(ident):
+    ident='MS00058' if ident=='MS00059' else ident
+    return sum((i+1)*ord(c) for i,c in enumerate(ident)) % SUB_BUCKETS
+
+def subscription_shards(data):
+    groups=[[] for _ in range(SUB_BUCKETS)]
+    for event in data['events']:
+        groups[subscription_bucket(event[0])].append(event)
+    return [{'schema':1,'events':events} for events in groups]
+
 def enhance_page(s):
     s=one(s,'</head>',LINK+'</head>')
     s=one(s,'<section class="sc-lib-transfer">',PANEL+'<section class="sc-lib-transfer">')
@@ -77,4 +90,13 @@ def apply_subscriptions(root,rows,episodes,episode_pages,items,extension):
         if not (root/event[4].lstrip('/')).is_file():raise ValueError('UI22 missing event link')
     html=enhance_page(page.read_text(encoding='utf-8'));script=enhance_script(js.read_text(encoding='utf-8'),extension)
     page.write_text(html,encoding='utf-8');js.write_text(script,encoding='utf-8');css.write_text(CSS,encoding='utf-8');index.write_bytes(raw)
+    shard_dir=root/'assets/sc-subscription-shards'
+    if shard_dir.exists():raise ValueError('UI22 unexpected shards')
+    shard_dir.mkdir()
+    sizes=[]
+    for i,shard in enumerate(subscription_shards(data)):
+        payload=json.dumps(shard,ensure_ascii=False,separators=(',',':')).encode()
+        (shard_dir/f'{i}.json').write_bytes(payload)
+        sizes.append(len(payload))
+    print('UI22 shard sizes:',len(sizes),'shards;',max(sizes),'max bytes;',sum(sizes)//len(sizes),'mean bytes; legacy feed retained',flush=True)
     print('UI22:',len(data['events']),'unique confirmed events from',len(items),'history entries;',len(raw),'index bytes; no new source requests',flush=True)

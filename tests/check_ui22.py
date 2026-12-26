@@ -27,6 +27,11 @@ def browser_check(root,events):
             data=events if phase['new'] else [e for e in events if e[1]!=key]
             route.fulfill(status=200,content_type='application/json',body=json.dumps({'schema':1,'events':data},ensure_ascii=False))
         ctx.route('**/assets/sc-subscription-feed.json',index)
+        def shard(route):
+            bucket=int(urlsplit(route.request.url).path.rsplit('/',1)[1][:-5])
+            data=[e for e in events if u.subscription_bucket(e[0])==bucket and (phase['new'] or e[1]!=key)]
+            route.fulfill(status=200,content_type='application/json',body=json.dumps({'schema':1,'events':data},ensure_ascii=False))
+        ctx.route('**/assets/sc-subscription-shards/*.json',shard)
         ctx.on('request',lambda r:requests.append(r.url))
         page=ctx.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
         page.goto(origin+'/films/'+ident+'.html',wait_until='domcontentloaded',timeout=120000)
@@ -34,8 +39,10 @@ def browser_check(root,events):
         if refuse.is_visible():refuse.click()
         button=page.locator('[data-sc-sub]')
         expect(button).to_have_count(1);expect(button).to_have_attribute('aria-pressed','false')
-        assert not any('/assets/sc-subscription-feed.json' in r for r in requests)
+        assert not any('/assets/sc-subscription-' in r for r in requests)
         button.click();expect(button).to_have_attribute('aria-pressed','true')
+        assert any('/assets/sc-subscription-shards/' in r for r in requests)
+        assert not any('/assets/sc-subscription-feed.json' in r for r in requests)
         badge=page.locator('header [data-sc-sub-badge]').first
         expect(badge).to_have_text('0')
         state=page.evaluate("JSON.parse(localStorage.getItem('sc_subscriptions_v1'))")
@@ -115,12 +122,14 @@ def main():
         before=hashes(root);old=page.read_text(encoding='utf-8');oldjs=script.read_text(encoding='utf-8')
         original(root,rows,episodes,episode_pages,items,extension)
         after=hashes(root)
-        assert set(after)==set(before)|{css,index}
+        shards={root/f'assets/sc-subscription-shards/{i}.json' for i in range(u.SUB_BUCKETS)}
+        assert set(after)==set(before)|{css,index}|shards
         assert all(after[p]==v for p,v in before.items() if p not in (page,script))
         assert page.read_text(encoding='utf-8')==u.enhance_page(old)
         assert script.read_text(encoding='utf-8')==u.enhance_script(oldjs,extension)
         data=json.loads(index.read_text(encoding='utf-8'))
         assert data==u.event_index(rows,episodes,episode_pages,items)
+        assert [json.loads((root/f'assets/sc-subscription-shards/{i}.json').read_text(encoding='utf-8')) for i in range(u.SUB_BUCKETS)]==u.subscription_shards(data)
         from datetime import datetime
         original_records={(datetime.strptime(d,'%d.%m.%Y').date().isoformat(),k,h,l) for d,k,c,h,l in history.new_signatures((root/'updates.html').read_text(encoding='utf-8'))}
         assert all((e[2],e[3],e[4],e[5]) in original_records for e in data['events'])
