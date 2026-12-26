@@ -5,7 +5,6 @@ from urllib.parse import urlencode
 
 PAGE='/collection-harry-potter.html'
 ART='/assets/sc-magic-banner.webp'
-SOURCE='https://press.wbd.com/us/media-release/hbo-original-series-harry-potter-and-philosophers-stone-debut-around-world-christmas'
 # Match exact original title and year; never create catalog IDs or guess another adaptation.
 FILMS=[
     ('2001','Гарри Поттер и философский камень',("Harry Potter and the Sorcerer's Stone","Harry Potter and the Philosopher's Stone")),
@@ -44,26 +43,25 @@ def hero(home=False):
     categories=''
     if home:
         categories='<div class="sc-home-links sc-magic-categories">'+''.join(f'<a href="/?{esc(urlencode({"category":c}))}#search">{c}</a>' for c in ('Фильмы','Сериалы','Мультфильмы','Дорамы','Мультсериалы'))+'</div>'
-    return f'<section class="sc-magic-hero {"sc-home-intro" if home else ""}" aria-labelledby="sc-magic-title"><div class="sc-magic-copy"><p class="sc-magic-eyebrow">Премьера · 25 декабря 2026</p>{title}<p class="sc-magic-subtitle">Магия возвращается</p><p>Новый сериал HBO, классические фильмы и мир «Фантастических тварей». Кино в кадрах — от первой истории до нового поколения.</p><div class="sc-magic-actions">{actions}</div>{categories}</div></section>'
-def card(slot,r,poster_for):
+    return f'<section class="sc-magic-hero {"sc-home-intro" if home else ""}" aria-labelledby="sc-magic-title"><div class="sc-magic-copy"><p class="sc-magic-eyebrow">Премьера · 25 декабря 2026</p>{title}<p class="sc-magic-subtitle">Магия возвращается</p><p>Новый сериал, классические фильмы и мир «Фантастических тварей». Кино в кадрах — от первой истории до нового поколения.</p><div class="sc-magic-actions">{actions}</div>{categories}</div></section>'
+def card(slot,r,poster_for,category='Фильмы'):
     year,title,_=slot
     if not r:
         return f'<article class="sc-magic-card sc-magic-missing"><div class="sc-magic-placeholder" aria-hidden="true">✦</div><div class="sc-magic-card-copy"><small>{year}</small><strong>{esc(title)}</strong><span>Пока нет в каталоге</span></div></article>'
     poster=poster_for(r) or '/assets/posters/placeholder.svg'
-    cat='Фильмы'
-    return f'<a class="sc-theme-card sc-magic-card" data-work-id="{esc(r["ID"])}" data-category="{cat}" data-search="{esc(r["Русское название"]+" "+r.get("Оригинальное название",""))}" href="{link(r)}"><img src="{esc(poster)}" alt="" width="180" height="270" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=&#39;/assets/posters/placeholder.svg&#39;"><div class="sc-magic-card-copy"><small>{year}</small><strong>{esc(r["Русское название"])}</strong><span>Открыть карточку →</span></div></a>'
-def section(ident,title,slots,poster_for):
+    meta=''
+    if category=='Сериалы':
+        counts=[label+str(r[k]) for k,label in [('Количество сезонов','Сезонов: '),('Количество серий','Серий: ')] if r.get(k)]
+        if counts:
+            meta=f'<span class="sc-magic-series-meta">{esc(" · ".join(counts))}</span>'
+    return f'<a class="sc-theme-card sc-magic-card" data-work-id="{esc(r["ID"])}" data-category="{esc(category)}" data-search="{esc(r["Русское название"]+" "+r.get("Оригинальное название",""))}" href="{link(r)}"><img src="{esc(poster)}" alt="" width="180" height="270" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src=&#39;/assets/posters/placeholder.svg&#39;"><div class="sc-magic-card-copy"><small>{year}</small><strong>{esc(r["Русское название"])}</strong>{meta}<span>Открыть карточку →</span></div></a>'
+def section(ident,title,slots,poster_for,category='Фильмы'):
     count=sum(bool(r) for _,r in slots)
-    return f'<section class="sc-magic-shelf" id="{ident}"><div class="sc-magic-heading"><h2>{esc(title)}</h2><span>{count} из {len(slots)} в каталоге</span></div><div class="sc-magic-grid">'+''.join(card(slot,r,poster_for) for slot,r in slots)+'</div></section>'
+    summary=f'<span>{count} из {len(slots)} в каталоге</span>' if category!='Сериалы' else ''
+    return f'<section class="sc-magic-shelf" id="{ident}"><div class="sc-magic-heading"><h2>{esc(title)}</h2>{summary}</div><div class="sc-magic-grid">'+''.join(card(slot,r,poster_for,category) for slot,r in slots)+'</div></section>'
 def collection_body(data,poster_for):
     series,films,beasts,special=data
-    if series:
-        available=f'<a class="sc-theme-card sc-magic-series-link" data-work-id="{esc(series["ID"])}" data-category="Сериалы" data-search="{esc(series["Русское название"])}" href="{link(series)}">Открыть карточку сериала и эпизоды →</a>'
-        state='Карточка сериала в каталоге'
-    else:
-        available='<p class="sc-magic-wait">Скриншоты появятся после добавления сериала в каталог.</p>'
-        state='Сериал пока не добавлен в каталог'
-    return f'<section id="sc-theme" data-theme-slug="harry-potter" class="sc-magic-collection" style="--sc-theme-accent:#e8c887;--sc-theme-bg:#111b26"><a class="sc-theme-back" href="/collections.html">← Все коллекции</a>{hero()}<section class="sc-magic-premiere" id="sc-magic-premiere"><div class="sc-magic-premiere-top"><span>Новый сериал HBO</span><span>2026 · 1 сезон · 8 серий</span></div><h2>Гарри Поттер и философский камень</h2><p class="sc-magic-english">Harry Potter and the Philosopher’s Stone</p><p>25 декабря вышли первые две серии. Новая телевизионная адаптация начинает историю с первого года обучения в Хогвартсе.</p><p class="sc-magic-state">{state}</p>{available}<a class="sc-magic-source" href="{SOURCE}" target="_blank" rel="noopener noreferrer">О премьере на официальном сайте HBO ↗</a></section>{section("sc-magic-films","Классическая киносерия",films,poster_for)}{section("sc-magic-beasts","Фантастические твари",beasts,poster_for)}{section("sc-magic-special","Спецвыпуск",special,poster_for)}</section>'
+    return f'<section id="sc-theme" data-theme-slug="harry-potter" class="sc-magic-collection" style="--sc-theme-accent:#e8c887;--sc-theme-bg:#111b26"><a class="sc-theme-back" href="/collections.html">← Все коллекции</a>{hero()}{section("sc-magic-premiere","Новый сериал",[(SERIES,series)],poster_for,"Сериалы")}{section("sc-magic-films","Классическая киносерия",films,poster_for)}{section("sc-magic-beasts","Фантастические твари",beasts,poster_for)}{section("sc-magic-special","Спецвыпуск",special,poster_for)}</section>'
 def replace_once(s,old,new):
     if s.count(old)!=1:raise ValueError('UI30 unexpected anchor: '+old[:100])
     return s.replace(old,new,1)
@@ -76,7 +74,7 @@ def update_directory(s,count):
     pattern=r'<a class="sc-collection-tile" data-collection="harry-potter"[^>]*>.*?</a>'
     matches=list(re.finditer(pattern,s,re.S))
     if len(matches)!=1:raise ValueError('UI30 expected existing Potter tile')
-    tile=f'<a class="sc-collection-tile sc-magic-tile" data-collection="harry-potter" data-theme="curated" data-count="{count}" href="{PAGE}" style="--sc-theme-accent:#e8c887;--sc-theme-bg:#111b26"><img class="sc-cover" src="{ART}" alt="" width="1440" height="960" loading="lazy" decoding="async"><div class="sc-collection-copy"><div class="sc-collection-meta"><span>К премьере сериала 2026</span><span class="sc-collection-count">{count} в каталоге</span></div><h2>Гарри Поттер</h2><p>Новая экранизация HBO, восемь классических фильмов, «Фантастические твари» и спецвыпуск.</p><span class="sc-collection-open">Открыть коллекцию →</span></div></a>'
+    tile=f'<a class="sc-collection-tile sc-magic-tile" data-collection="harry-potter" data-theme="curated" data-count="{count}" href="{PAGE}" style="--sc-theme-accent:#e8c887;--sc-theme-bg:#111b26"><img class="sc-cover" src="{ART}" alt="" width="1440" height="960" loading="lazy" decoding="async"><div class="sc-collection-copy"><div class="sc-collection-meta"><span>К премьере сериала 2026</span><span class="sc-collection-count">{count} в каталоге</span></div><h2>Гарри Поттер</h2><p>Новая экранизация, восемь классических фильмов, «Фантастические твари» и спецвыпуск.</p><span class="sc-collection-open">Открыть коллекцию →</span></div></a>'
     # Keep both established collection links and all other curated tiles, with the new feature first.
     m=matches[0];s=s[:m.start()]+s[m.end():]
     anchor='<section class="sc-collections-grid" aria-label="Тематические коллекции">'
@@ -106,7 +104,7 @@ html[data-sc-magic="on"]:not([data-sc-pref-theme]) #cards .movie{color:#f2eee5}
 .sc-magic-hero .sc-magic-subtitle{color:#e8c887;font:italic 500 clamp(21px,4vw,32px)/1.2 Georgia,serif;margin:0 0 14px}
 .sc-magic-copy>p:not(.sc-magic-eyebrow):not(.sc-magic-subtitle){color:#e0e5e6;line-height:1.6;margin:0 0 24px;max-width:470px}
 .sc-magic-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.sc-magic-actions a,.sc-magic-series-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 20px;border-radius:8px;font-weight:650;text-decoration:none}
+.sc-magic-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 20px;border-radius:8px;font-weight:650;text-decoration:none}
 .sc-magic-actions .sc-magic-button,html[data-sc-magic="on"] main .sc-magic-actions .sc-magic-button{background:#e8c887;color:#16202a;border:1px solid #e8c887}
 .sc-magic-actions .sc-magic-secondary{color:#fff4d8;border:1px solid #b6a37b;background:#141d27a0}
 .sc-magic-categories{margin-top:20px}
@@ -116,15 +114,8 @@ html[data-sc-magic="on"]:not([data-sc-pref-theme]) #cards .movie{color:#f2eee5}
 #sc-collections .sc-magic-tile .sc-cover{object-fit:cover;object-position:center 55%}
 #sc-collections .sc-magic-tile{background:#14212c;border-color:#a98d59}
 #sc-theme.sc-magic-collection{display:grid;gap:26px}
-.sc-magic-premiere{padding:clamp(20px,4vw,36px);background:linear-gradient(135deg,#20303d,#101b26);border:1px solid #6f6248;border-radius:16px}
-.sc-magic-premiere-top,.sc-magic-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
-.sc-magic-premiere-top{font-size:.85rem;color:#e8c887}
-.sc-magic-premiere h2,.sc-magic-heading h2{color:#f5f0e5;font:500 clamp(25px,4vw,37px)/1.2 Georgia,serif;margin:14px 0 8px}
-.sc-magic-premiere p{color:#d4dde2}
-.sc-magic-premiere .sc-magic-english{color:#aab8bf;font-size:.95rem;margin-top:0}
-.sc-magic-premiere .sc-magic-state{font-weight:bold;color:#e8c887}
-.sc-magic-premiere .sc-magic-source{display:inline-block;color:#d9c191;font-size:.85rem;margin-top:8px}
-#sc-theme .sc-magic-series-link,html[data-sc-magic="on"] main a.sc-magic-series-link{display:inline-flex;width:fit-content;background:#e8c887;color:#111b26;border:0}
+.sc-magic-heading{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.sc-magic-heading h2{color:#f5f0e5;font:500 clamp(25px,4vw,37px)/1.2 Georgia,serif;margin:14px 0 8px}
 .sc-magic-heading{margin-bottom:14px;color:#e8c887}
 .sc-magic-heading h2{margin:0}
 .sc-magic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
@@ -134,10 +125,12 @@ html[data-sc-magic="on"]:not([data-sc-pref-theme]) #cards .movie{color:#f2eee5}
 .sc-magic-card strong{line-height:1.35;color:#f5f0e5;overflow-wrap:anywhere}
 .sc-magic-card span,.sc-magic-card small{font-size:.85rem;color:#e3c787}
 .sc-magic-missing .sc-magic-placeholder{aspect-ratio:2/3;display:grid;place-items:center;background:radial-gradient(circle,#354352,#111b26 70%);font-size:48px;color:#a38b5d}
-.sc-magic-missing span{color:#a9b5bf}
+.sc-magic-missing span,.sc-magic-card .sc-magic-series-meta{color:#c6d3db}
+#sc-theme a.sc-magic-card:hover{border-color:#e8c887}
+#sc-theme a.sc-magic-card .sc-magic-card-copy>span:last-child{color:#f5d490;font-weight:600}
 .sc-magic-hero a:focus-visible,.sc-magic-collection a:focus-visible,#sc-magic-toggle:focus-visible{outline:2px solid #f5d490;outline-offset:3px}
 @media(max-width:850px){.sc-magic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:620px){.sc-magic-hero,#sc-home .sc-magic-hero.sc-home-intro{min-height:340px;padding:24px 18px;background-image:linear-gradient(90deg,#08101add,#08101aaa),url('/assets/sc-magic-banner.webp');background-position:62% center;border-radius:14px}.sc-magic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sc-theme .sc-magic-card .sc-magic-card-copy{padding:11px}.sc-magic-premiere{padding:16px}.sc-magic-heading{align-items:flex-start}}
+@media(max-width:620px){.sc-magic-hero,#sc-home .sc-magic-hero.sc-home-intro{min-height:340px;padding:24px 18px;background-image:linear-gradient(90deg,#08101add,#08101aaa),url('/assets/sc-magic-banner.webp');background-position:62% center;border-radius:14px}.sc-magic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sc-theme .sc-magic-card .sc-magic-card-copy{padding:11px}.sc-magic-heading{align-items:flex-start}}
 """
 FESTIVE_LINK='<link rel="stylesheet" href="/assets/sc-magic-festive.css">'
 FESTIVE_CSS=r"""
@@ -180,7 +173,7 @@ html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(.panel,.movie
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(button,input,select){background:#22343d;color:#f8f2e7;border-color:#657178}
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(button.active,button:hover){background:#394839;border-color:#e9c989}
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main a:not(.vk){color:#efd49c}
-html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(.sc-magic-button,.sc-magic-series-link){color:#14232e}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main .sc-magic-button{color:#14232e}
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main a.vk{background:#29496d;color:#eaf2ff}
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) footer{background:#101f29;border-top:1px solid #796b4f;color:#c6d3db}
 html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) footer a{color:#e9c989}
@@ -233,8 +226,8 @@ def apply_magic(root,rows,poster_for):
     start=old.index('>',m.start())+1
     new_collection=old[:start]+collection_body(data,poster_for)+old[m.end()-7:]
     new_collection=replace_once(new_collection,'<script defer src="/assets/sc-themes.js"></script>','')
-    new_collection=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="Гарри Поттер: новый сериал HBO 2026, классические фильмы и Фантастические твари — коллекция SCREENCAPS.">',new_collection,count=1)
-    new_collection=re.sub(r'<meta property="og:description" content="[^"]*">','<meta property="og:description" content="Гарри Поттер: новый сериал HBO 2026 и классические фильмы.">',new_collection,count=1)
+    new_collection=re.sub(r'<meta name="description" content="[^"]*">','<meta name="description" content="Гарри Поттер: новый сериал 2026, классические фильмы и Фантастические твари — коллекция SCREENCAPS.">',new_collection,count=1)
+    new_collection=re.sub(r'<meta property="og:description" content="[^"]*">','<meta property="og:description" content="Гарри Поттер: новый сериал 2026 и классические фильмы.">',new_collection,count=1)
     css=winter.read_text(encoding='utf-8');js=config.read_text(encoding='utf-8')
     if 'UI30: premiere theme' in css or 'screencaps-magic-theme-v1' in js or art.exists():raise ValueError('UI30 duplicate output')
     image=base64.b64decode((Path(__file__).parent/'magic-banner.webp.b64').read_text(encoding='ascii').strip(),validate=True)
