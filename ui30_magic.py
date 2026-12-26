@@ -71,7 +71,7 @@ def update_index(s):
     pattern=r'<section class="sc-home-intro" aria-labelledby="sc-winter-title">.*?</section>'
     s,n=re.subn(pattern,lambda _:hero(True),s,count=1,flags=re.S)
     if n!=1:raise ValueError('UI30 home hero missing')
-    return replace_once(s,'<a href="/christmas.html">❄ Новогодняя</a><a href="/hunger-games.html">Голодные игры</a>',f'<a href="{PAGE}" class="sc-magic-home-link">✦ Гарри Поттер</a><a href="/christmas.html">❄ Новогодняя</a><a href="/hunger-games.html">Голодные игры</a>')
+    return replace_once(s,'<a href="/christmas.html">❄ Новогодняя</a><a href="/hunger-games.html">Голодные игры</a>',f'<a href="{PAGE}" class="sc-magic-home-link">✦ Гарри Поттер</a><a href="/christmas.html">❄ Новогодняя</a>')
 def update_directory(s,count):
     pattern=r'<a class="sc-collection-tile" data-collection="harry-potter"[^>]*>.*?</a>'
     matches=list(re.finditer(pattern,s,re.S))
@@ -80,7 +80,9 @@ def update_directory(s,count):
     # Keep both established collection links and all other curated tiles, with the new feature first.
     m=matches[0];s=s[:m.start()]+s[m.end():]
     anchor='<section class="sc-collections-grid" aria-label="Тематические коллекции">'
-    return replace_once(s,anchor,anchor+tile)
+    s=replace_once(s,anchor,anchor+tile)
+    # Give every cover the same fixed 16:9 frame regardless of its intrinsic dimensions.
+    return re.sub(r'(<img class="sc-cover"[^>]*>)',r'<div class="sc-cover-frame">\1</div>',s)
 CSS=r"""
 /* UI30: premiere theme. Only applied to ordinary pages, never Panem or Christmas. */
 html[data-sc-magic="on"]:not([data-sc-pref-theme]){--sc-magic-gold:#e8c887;--sc-winter-gold:#e8c887;--sc-winter-line:#3b4a57;--sc-winter-panel:#15232e;--sc-winter-text:#f2eee5;--sc-winter-muted:#c1cbd2}
@@ -137,15 +139,77 @@ html[data-sc-magic="on"]:not([data-sc-pref-theme]) #cards .movie{color:#f2eee5}
 @media(max-width:850px){.sc-magic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.sc-magic-hero,#sc-home .sc-magic-hero.sc-home-intro{min-height:340px;padding:24px 18px;background-image:linear-gradient(90deg,#08101add,#08101aaa),url('/assets/sc-magic-banner.webp');background-position:62% center;border-radius:14px}.sc-magic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#sc-theme .sc-magic-card .sc-magic-card-copy{padding:11px}.sc-magic-premiere{padding:16px}.sc-magic-heading{align-items:flex-start}}
 """
+FESTIVE_LINK='<link rel="stylesheet" href="/assets/sc-magic-festive.css">'
+FESTIVE_CSS=r"""
+/* Christmas at Hogwarts: equal covers and a shared, accessible winter palette. */
+#sc-collections .sc-cover-frame{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;flex:none;background:#101b2a}
+#sc-collections .sc-cover-frame .sc-cover{position:absolute;inset:0;display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:cover;object-position:center}
+#sc-collections .sc-magic-tile .sc-cover-frame .sc-cover{object-position:center 45%}
+#sc-collections .sc-collection-tile[data-collection="harry-potter"]{--sc-accent:#e8c887}
+#sc-collections .sc-collection-tile[data-collection="christmas"]{--sc-accent:#d9ebf7}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]){
+  --sc-winter-gold:#e9c989;--sc-winter-text:#f8f2e7;--sc-winter-muted:#c6d3db;--sc-winter-line:#53606a;--sc-winter-panel:#14232e;
+}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) body{
+  color:#f8f2e7;background-color:#0b141f;
+  background-image:radial-gradient(circle at 15px 20px,#e6eefb22 0 1px,transparent 2px),radial-gradient(circle at 48px 65px,#e9c98930 0 1px,transparent 2px),radial-gradient(ellipse at 70% 0%,#304653 0,transparent 46rem),linear-gradient(180deg,#111f2a,#0b141f 38rem);
+  background-size:87px 113px,137px 159px,100% 100%,100% 100%;
+}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header{
+  background-color:#10202a;
+  background-image:linear-gradient(90deg,#0d1b25 0%,#10202af2 55%,#10202a60 100%),url('/assets/sc-magic-banner.webp');
+  background-size:100% 100%,540px auto;background-position:right center,right 43%;background-repeat:no-repeat;
+  border-top:2px solid #d5b578;border-bottom:1px solid #a68a54;box-shadow:0 3px 22px #0005;
+}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header::before{
+  content:"";display:block;width:100%;height:8px;pointer-events:none;
+  background:radial-gradient(circle at 12px 0,#fff0b4 0 1px,#e6ab5688 2px,transparent 5px) 0 0/72px 8px repeat-x,
+             radial-gradient(circle at 48px 0,#dceeff 0 1px,#89b7e488 2px,transparent 5px) 0 0/72px 8px repeat-x;
+}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header .brand{color:#fff3dc;text-shadow:0 1px 14px #cba86e44}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header .brand span{color:#e9c989}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header :is(.sc-primary,.sc-utility){border-color:#b69b6b55}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header :is(.sc-primary,.sc-utility) a{color:#f0dfba}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header :is(.sc-primary,.sc-utility) a[aria-current="page"]{background:#324437;box-shadow:inset 0 -2px #e9c989;color:#fff4d8}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header :is(.sc-primary,.sc-utility) a:hover{background:#314048;color:#fff4d8}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header .sc-utility button{background:#263c36;border-color:#6e8062;color:#fff1d2}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header .sc-utility :is(a,button)::before{color:#e9c989}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header .sc-utility #sc-magic-toggle::before{content:"✦";color:#e9c989}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(h1,h2,h3){color:#fff1d8}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(.panel,.movie,.episode-card,.sc-number,.sc-numbers,#sc-pref-panel){background:#152630;border-color:#46575f}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(button,input,select){background:#22343d;color:#f8f2e7;border-color:#657178}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(button.active,button:hover){background:#394839;border-color:#e9c989}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main a:not(.vk){color:#efd49c}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main :is(.sc-magic-button,.sc-magic-series-link){color:#14232e}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) main a.vk{background:#29496d;color:#eaf2ff}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) footer{background:#101f29;border-top:1px solid #796b4f;color:#c6d3db}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) footer a{color:#e9c989}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) :focus-visible{outline-color:#f5d490}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) #sc-collections .sc-collection-tile[data-collection="christmas"]{background:#20332e;border-color:#64785e}
+html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) #sc-collections .sc-magic-tile{background:#202b39;border-color:#b69b65}
+@media(max-width:620px){
+ html:not([data-sc-magic="off"]):not([data-sc-pref-theme]) header{background-image:linear-gradient(90deg,#10202af8,#10202abb),url('/assets/sc-magic-banner.webp');background-size:100% 100%,370px auto}
+}
+"""
+# Strip only promotional collection links, never titles or links to individual films.
+PANEM_LINK=re.compile(r'<a\b(?=[^>]*\bhref=["\'](?:https://screencaps\.github\.io)?/?hunger-games\.html(?:[?#][^"\']*)?["\'])[^>]*>.*?</a>',re.I|re.S)
+PANEM_THEME=re.compile(r'<link\b[^>]*href="/assets/hunger-games/theme\.css"[^>]*>\s*<script>(?:(?!</script>).)*?</script>',re.S)
+def festive_page(s,rel):
+    if rel=='hunger-games.html' or re.search(r'<meta\b[^>]*http-equiv=["\']refresh["\']',s,re.I) or '<header' not in s or '</head>' not in s:return s
+    s=PANEM_LINK.sub(lambda m: m.group() if rel=='collections.html' and re.search(r'data-collection=[\"\']panem[\"\']',m.group().split('>',1)[0]) else '',s)
+    # Legacy pages may still use the old promotional theme; preserve it on its own collection only.
+    s=PANEM_THEME.sub('',s)
+    if FESTIVE_LINK not in s:s=s.replace('</head>',FESTIVE_LINK+'</head>',1)
+    return s
 JS=r"""
 ;(()=>{'use strict';
 const key='screencaps-magic-theme-v1';
 function setup(){
-  if(!document.querySelector('link[href="/assets/sc-winter.css"]')||['/hunger-games.html','/christmas.html'].includes(location.pathname))return;
+  if(!document.querySelector('link[href="/assets/sc-winter.css"],link[href="/assets/sc-magic-festive.css"]')||location.pathname==='/hunger-games.html')return;
   const html=document.documentElement;
   let active=true;try{active=localStorage.getItem(key)!=='off'}catch(e){}
   const b=document.createElement('button');b.type='button';b.id='sc-magic-toggle';
-  function paint(){html.dataset.scMagic=active?'on':'off';b.textContent=active?'Обычное оформление':'Магическое оформление';b.setAttribute('aria-pressed',String(active));}
+  function paint(){html.dataset.scMagic=active?'on':'off';b.textContent=active?'Обычное оформление':'Рождество в Хогвартсе';b.setAttribute('aria-pressed',String(active));}
   b.addEventListener('click',()=>{active=!active;try{localStorage.setItem(key,active?'on':'off')}catch(e){}paint()});
   const nav=document.querySelector('header .sc-utility');if(nav&&!document.getElementById(b.id))nav.append(b);
   paint();
@@ -177,4 +241,15 @@ def apply_magic(root,rows,poster_for):
     if image[:4]!=b'RIFF' or image[8:12]!=b'WEBP' or len(image)>400000:raise ValueError('UI30 invalid image')
     for p,s in [(home,new_home),(directory,new_directory),(collection,new_collection),(winter,css+'\n'+CSS),(config,js+'\n'+JS)]:p.write_text(s,encoding='utf-8')
     art.write_bytes(image)
+    (root/'assets/sc-magic-festive.css').write_text(FESTIVE_CSS,encoding='utf-8')
+    changed=0
+    for p in root.rglob('*.html'):
+        if p.is_symlink() or not p.resolve().is_relative_to(root):continue
+        rel=p.relative_to(root).as_posix()
+        old=p.read_text(encoding='utf-8')
+        new=festive_page(old,rel)
+        if new!=old:
+            p.write_text(new,encoding='utf-8')
+            changed+=1
+    print('UI30 festive: updated',changed,'pages; Panem collection preserved',flush=True)
     print('UI30: Harry Potter premiere theme;',count,'verified catalogue links; series present:',bool(series),flush=True)
