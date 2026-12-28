@@ -103,6 +103,9 @@ jobs:
           path: './public'
 
   deploy:
+    # The optional backup-check can be skipped on push/manual/primary schedule.
+    # Deploy only if build actually succeeded, even when that ancestor was skipped.
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
     timeout-minutes: 15
     needs: build
     runs-on: ubuntu-latest
