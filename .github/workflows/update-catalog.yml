@@ -3,9 +3,8 @@ name: Update SCREENCAPS Catalog
 on:
   workflow_dispatch:
   schedule:
-    - cron: '13,43 * * * *'
-    # Backup at the midpoint; rebuild only when no recent successful run exists.
-    - cron: '28,58 * * * *'
+    # Independent refresh; no personal access token in Apps Script required.
+    - cron: '3,13,23,33,43,53 * * * *'
   push:
     branches:
       - main
@@ -20,41 +19,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  backup-check:
-    if: github.event_name == 'schedule' && github.event.schedule == '28,58 * * * *'
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    permissions:
-      actions: read
-    outputs:
-      rebuild: ${{ steps.check.outputs.rebuild }}
-    steps:
-      - name: Check last successful catalog rebuild
-        id: check
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/update-catalog.yml/runs?branch=main&status=success&per_page=20" --jq '.workflow_runs[] | [.id, .created_at] | @tsv')
-          now=$(date -u +%s)
-          while IFS=$'\t' read -r id started; do
-            [[ -n "$id" && -n "$started" ]] || continue
-            if (( now - $(date -u -d "$started" +%s) >= 1800 )); then
-              continue
-            fi
-            deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --jq '[.jobs[] | select(.name == "deploy" and .conclusion == "success")] | length')
-            if [[ "$deployed" != "0" ]]; then
-              echo "rebuild=false" >> "$GITHUB_OUTPUT"
-              echo "Recent successful deployment; skipping backup."
-              exit 0
-            fi
-          done <<< "$runs"
-          echo "rebuild=true" >> "$GITHUB_OUTPUT"
-
   build:
-    needs: backup-check
-    if: ${{ !cancelled() && (needs.backup-check.result == 'skipped' || (needs.backup-check.result == 'success' && needs.backup-check.outputs.rebuild == 'true')) }}
     timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
@@ -103,8 +68,7 @@ jobs:
           path: './public'
 
   deploy:
-    # The optional backup-check can be skipped on push/manual/primary schedule.
-    # Deploy only if build actually succeeded, even when that ancestor was skipped.
+    # Deploy only if the generated catalog and quality gate succeeded.
     if: ${{ !cancelled() && needs.build.result == 'success' }}
     timeout-minutes: 15
     needs: build
