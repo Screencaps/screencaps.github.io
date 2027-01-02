@@ -56,10 +56,31 @@ function renderEpisodes(){
  }
 }
 function bulk(missing){if(!work)return;for(const e of work.episodes)if(String(e[0])===$('season').value&&(!missing||!e[2]))selected.add(key(e));renderEpisodes();update()}
-function serviceTerms(){
+function applicableTerms(){
+ const service=$('service').value,cat=$('category').value,isSerial=serial.has(cat);
+ const group=service==='archive'?'Архив':service==='group'?'Загрузка в вашу группу':isSerial?'Сериалы':'Фильмы';
+ return data.terms.filter(t=>t.group===group&&(isSerial?/серии|сезона/i.test(t.title):/фильма/i.test(t.title)));
+}
+function selectedTariff(){return applicableTerms().find(t=>t.key&&t.key===$('tariff').value)}
+function tariffLabel(t){return t.title+' · '+t.description+' — '+t.price}
+function prefillTariff(){
+ const code=new URLSearchParams(location.search).get('tariff');
+ if(!code||!/^[a-f0-9]{16}$/.test(code))return '';
+ const t=data.terms.find(t=>t.key===code);
+ if(!t)return '';
+ const isSerial=/серии|сезона/i.test(t.title);
+ $('category').value=isSerial?'Сериалы':'Фильмы';
+ $('service').value=t.group==='Архив'?'archive':t.group==='Загрузка в вашу группу'?'group':'standard';
+ return t.key;
+}
+function serviceTerms(preferred){
  const service=$('service').value,cat=$('category').value,isSerial=serial.has(cat);
  let group=service==='archive'?'Архив':service==='group'?'Загрузка в вашу группу':isSerial?'Сериалы':'Фильмы';
- const terms=data.terms.filter(t=>t.group===group&&(isSerial?/серии|сезона/i.test(t.title):/фильма/i.test(t.title)));
+ const terms=applicableTerms();
+ const select=$('tariff'),old=typeof preferred==='string'?preferred:select.value;
+ const first=el('option','Уточнить стоимость в переписке');first.value='';
+ select.replaceChildren(first,...terms.filter(t=>t.key).map(t=>{const o=el('option',tariffLabel(t));o.value=t.key;return o}));
+ select.value=terms.some(t=>t.key&&t.key===old)?old:'';
  const node=$('terms');node.replaceChildren(el('p','Опубликованные условия раздела «'+group+'»'+(cat==='Фильмы'||cat==='Сериалы'?'': ' (применимость к выбранной категории уточняет администратор)')+':'));
  const ul=el('ul');for(const t of terms)ul.append(el('li',t.title+' · '+t.description+' — '+t.price));node.append(ul);
  if(!terms.length)node.append(el('p','Условия для этого варианта не указаны.'));
@@ -76,12 +97,15 @@ function update(){
   if([...bySeason.values()].some(n=>n>24))notes.push('Выбрано более 24 серий в одном сезоне: опубликованный тариф сезона рассчитан максимум на 24 серии. Стоимость и возможность заказа уточнит администратор.');
  }
  if(isSerial&&$('extra').value.trim())notes.push('Ручные номера сезонов и серий не проверены.');
+ const tariff=selectedTariff();
+ if(tariff)notes.push('Выбранный тариф справочный: итоговая стоимость зависит от заказа и подтверждается администратором.');
  notes.push('Лимит количества сезонов для личных сообщений не указан в разделе услуг. Итоговая стоимость и условия — по согласованию.');
  $('warning').textContent=notes.join(' ');
  const title=work?work.title:$('search').value.trim(),year=work?work.year:$('year').value.trim(),manual=$('manual').checked;
  let valid=!!title&&(!!work||manual)&&(!isSerial||chosen.length>0||!!$('extra').value.trim());
  const service=$('service').selectedOptions[0].textContent;
  const lines=['Здравствуйте! Хочу заказать скриншоты.','Услуга: '+service,'Категория: '+cat,'Название: '+title+(year?' ('+year+')':'')];
+ if(tariff)lines.push('Выбранный тариф (для уточнения): '+tariffLabel(tariff));
  if(work)lines.push('Карточка: https://screencaps.github.io/films/'+work.id+'.html');
  if(isSerial){
   const seasons=new Map();for(const e of chosen){if(!seasons.has(e[0]))seasons.set(e[0],[]);seasons.get(e[0]).push(e[1])}
@@ -98,6 +122,7 @@ $('category').addEventListener('change',()=>{clearWork();$('manual').checked=fal
 for(const id of ['search','year'])$(id).addEventListener('input',()=>{clearWork();renderResults();renderWork();update()});
 $('manual').addEventListener('change',()=>{clearWork();renderResults();renderWork();update()});
 $('service').addEventListener('change',()=>{serviceTerms();update()});
+ $('tariff').addEventListener('change',update);
 $('season').addEventListener('change',renderEpisodes);
 $('missing').addEventListener('click',()=>bulk(true));$('all').addEventListener('click',()=>bulk(false));
 $('clear').addEventListener('click',()=>{selected.clear();renderEpisodes();update()});
@@ -108,5 +133,6 @@ $('copy').addEventListener('click',async()=>{
  catch(e){$('preview').focus();$('preview').select();$('copy-status').textContent='Выделен текст заказа. Скопируйте его вручную.'}
 });
 $('load').textContent='Каталог загружен. Данные о наличии материалов актуальны на момент сборки сайта.';
-$('form').hidden=false;renderResults();renderWork();serviceTerms();update();
+const initialTariff=prefillTariff();
+$('form').hidden=false;renderResults();renderWork();serviceTerms(initialTariff);update();
 })();
