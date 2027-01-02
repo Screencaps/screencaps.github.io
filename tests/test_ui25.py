@@ -26,4 +26,18 @@ class TestUI25(unittest.TestCase):
         with self.assertRaises(ValueError):u.build_data(rows,eps,pages|{'missing':'/episodes/X.html'},{}, {},vk_urls,material_ready,[])
         self.assertIn('самостоятельно',u.body())
         self.assertNotIn('<form',u.body())
+    def test_context_links(self):
+        data={'works':[{'id':'F1','category':'Фильмы','ready':False,'episodes':[]},
+            {'id':'S1','category':'Сериалы','ready':None,'episodes':[[1,1,True,'/episodes/E1.html'],[1,2,True,'/episodes/E1.html'],[2,3,False,'/episodes/E3.html']]}]}
+        targets=u.catalog_order_targets(data)
+        self.assertEqual(targets,{'films/F1.html':('F1',None,True),'films/S1.html':('S1',None,True),'episodes/E1.html':('S1','E1',False),'episodes/E3.html':('S1','E3',True)})
+        old='<p><a class="vk" id="orderFilm" href="https://vk.me/screencaps" target="_blank" rel="noopener noreferrer">Заказать кадры</a></p><a href="https://vk.ru/album-1_2">Альбом</a>'
+        for ident,episode,missing in targets.values():
+            new=u.link_catalog_order(old,ident,episode,missing)
+            self.assertEqual(u.ORDER_ANCHOR.sub('',new),u.ORDER_ANCHOR.sub('',old))
+            self.assertEqual(new.count('id="orderFilm"'),1)
+            self.assertIn('href="/orders.html?work='+ident+('&amp;episode='+episode if episode else '')+'"',new)
+            self.assertEqual('недостающие' in new,missing)
+        for bad in ('',old+old,old.replace('vk.me/screencaps','example.com')):
+            with self.assertRaises(ValueError):u.link_catalog_order(bad,'F1',None,False)
 if __name__=='__main__':unittest.main()

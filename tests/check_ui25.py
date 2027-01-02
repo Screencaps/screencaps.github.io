@@ -1,5 +1,5 @@
 """UI25: regression, exact generated scope and browser-only request preparation."""
-import json,sys
+import hashlib,json,sys
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlsplit
@@ -55,7 +55,6 @@ def browser_check(root,data):
                     assert rows.evaluate_all("xs=>xs.filter(x=>x.checked).length")==len(wanted)
                     expect(loc('copy')).to_be_enabled()
                     assert 'Сезон '+str(season)+':' in loc('preview').input_value()
-                    if len(wanted)>24:assert 'более 24 серий' in loc('warning').inner_text()
                     if any(e[2] for e in wanted):assert 'уже доступна' in loc('warning').inner_text()
                     loc('clear').click();expect(loc('copy')).to_be_disabled()
                 loc('extra').fill('Сезон 99, серия 1')
@@ -88,7 +87,50 @@ def browser_check(root,data):
             p.set_viewport_size({'width':width,'height':900})
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
         p.goto(origin+'/services.html',wait_until='domcontentloaded')
-        assert p.locator('[data-sc-order-link]').get_attribute('href')=='/orders.html'
+        assert p.locator('[data-sc-order-link][href="/orders.html"]').count()==1
+        assert p.locator('.service-card a.sc-price-pick').count()==len(data['terms'])
+        # Real canonical links open the existing form with identity and episode(s), without a second order button.
+        film=next(w for w in data['works'] if w['category'] not in u.SERIAL)
+        p.goto(origin+'/films/'+film['id']+'.html',wait_until='domcontentloaded')
+        assert p.locator('#orderFilm').count()==1
+        p.locator('#orderFilm').click()
+        expect(loc('form')).to_be_visible()
+        assert loc('selected').locator('a').get_attribute('href')=='/films/'+film['id']+'.html'
+        expect(loc('copy')).to_be_enabled()
+        series=[w for w in data['works'] if w['episodes']]
+        for availability in (False,True):
+            example=next(((w,e) for w in series for e in w['episodes'] if e[2]==availability),None)
+            if not example:continue
+            w,e=example
+            p.goto(origin+e[3],wait_until='domcontentloaded')
+            assert p.locator('#orderFilm').count()==1
+            p.locator('#orderFilm').click()
+            expect(loc('form')).to_be_visible()
+            assert loc('category').input_value()==w['category']
+            assert loc('selected').locator('a').get_attribute('href')=='/films/'+w['id']+'.html'
+            assert loc('season').input_value()==str(e[0])
+            assert loc('episodes').locator('input:checked').evaluate_all("xs=>xs.map(x=>x.dataset.episode)")==[f'{x[0]}:{x[1]}' for x in w['episodes'] if x[3]==e[3]]
+            expect(loc('copy')).to_be_enabled()
+        # Explicit package estimates, not an automatic switch to the cheapest package.
+        p.goto(origin+'/orders.html',wait_until='domcontentloaded')
+        loc('category').select_option('Сериалы')
+        loc('search').fill('ZZZ_UI25_PRICE_TEST')
+        loc('manual').check()
+        loc('extra').fill('Сезон 1, серии 1–11')
+        loc('manual-count').fill('11')
+        loc('duration').fill('45')
+        package=next(t for t in data['terms'] if t['group']=='Сериалы' and t['calc']['kind']=='season' and t['calc']['limit']==10)
+        loc('tariff').select_option(package['key'])
+        assert '700 ₽' in loc('estimate').inner_text()
+        assert 'Предварительная стоимость: 700 ₽' in loc('preview').input_value()
+        package=next(t for t in data['terms'] if t['group']=='Сериалы' and t['calc']['kind']=='season' and t['calc']['limit']==24)
+        loc('tariff').select_option(package['key'])
+        loc('extra').fill('Сезон 1, серии 1–25')
+        loc('manual-count').fill('25')
+        assert '1 790 ₽' in loc('estimate').inner_text().replace('\u00a0',' ').replace('\u202f',' ')
+        for width in (320,390,768,1440):
+            p.set_viewport_size({'width':width,'height':900})
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),width
         assert not errors,errors
         assert not any(method not in ('GET','HEAD') or 'docs.google.com/spreadsheets' in url or urlsplit(url).hostname in ('vk.me','vk.ru','vk.com') for method,url in requests),requests[-30:]
         ctx.close()
@@ -107,15 +149,37 @@ def main():
         root=Path(root);before=hashes(root)
         home=root/'index.html';services=root/'services.html'
         old_h=home.read_text(encoding='utf-8');old_s=services.read_text(encoding='utf-8')
+        expected_data=u.build_data(rows,episodes,episode_pages,aliases,special_groups,vk_urls,material_ready,u.terms(old_s))
+        targets=u.catalog_order_targets(expected_data)
+        untouched={}
+        for rel in targets:
+            path=root/rel
+            raw=path.read_text(encoding='utf-8')
+            assert len(u.ORDER_ANCHOR.findall(raw))==1
+            untouched[path]=hashlib.sha256(u.ORDER_ANCHOR.sub('',raw).encode()).digest()
         data=original(root,rows,episodes,episode_pages,aliases,special_groups,vk_urls,material_ready,js)
         after=hashes(root)
         assert set(after)==set(before)|{root/'orders.html',root/'assets/sc-orders.css',root/'assets/sc-orders.js'}
-        assert all(after[p]==h for p,h in before.items() if p not in (home,services))
+        assert all(after[p]==h for p,h in before.items() if p not in (home,services) and p not in untouched)
+        for rel,(ident,episode,missing) in targets.items():
+            path=root/rel
+            raw=path.read_text(encoding='utf-8')
+            assert hashlib.sha256(u.ORDER_ANCHOR.sub('',raw).encode()).digest()==untouched[path]
+            anchor=u.ORDER_ANCHOR.findall(raw)
+            assert len(anchor)==1
+            assert 'href="/orders.html?work='+ident+('&amp;episode='+episode if episode else '')+'"' in anchor[0]
+            assert ('недостающие' in anchor[0])==missing
         assert home.read_text(encoding='utf-8')==old_h.replace(u.HOME_ANCHOR,u.HOME_ANCHOR+u.HOME_LINK,1)
-        assert services.read_text(encoding='utf-8')==old_s.replace(u.SERVICE_ANCHOR,u.SERVICE_ANCHOR+u.SERVICE_LINK,1)
+        new_s=services.read_text(encoding='utf-8')
+        assert new_s==u.enhance_services(old_s,u.terms(old_s))
+        old_parser=u.ServiceCards();old_parser.feed(old_s);new_parser=u.ServiceCards();new_parser.feed(new_s)
+        assert old_parser.cards==new_parser.cards
+        assert new_s.count('class="sc-price-pick"')==len(u.terms(old_s))
         works={w['id']:w for w in data['works']}
         assert len(works)==len(rows)
-        assert data['terms']==u.terms(old_s)
+        assert [{k:v for k,v in c.items() if k not in ('key','calc','conditions')} for c in data['terms']]==u.terms(old_s)
+        assert len({c['key'] for c in data['terms']})==len(data['terms'])
+        assert all(c['calc'] and c['key'] for c in data['terms'])
         assert data['destination']==u.DEST
         assert sum(len(w['episodes']) for w in works.values())==len(episode_pages)
         for cat,r in rows:
@@ -130,7 +194,7 @@ def main():
                 assert (root/href.lstrip('/')).is_file()
         report=audit.audit(root);path=Path('quality-reports/ui25-audit.json');path.parent.mkdir(exist_ok=True)
         path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
-        print('UI25 EXACT PASS: only home and services links and three new files; original catalogue, bindings, history, statistics, collections and sitemap unchanged',flush=True)
+        print('UI25 EXACT PASS: home and services, exactly one order action per canonical card and three new files; all other card bytes, bindings, history, statistics, collections and sitemap unchanged',flush=True)
         print('UI25 FINAL AUDIT:',json.dumps({k:v for k,v in report.items() if k not in ('examples','limitations')},ensure_ascii=False),flush=True)
         assert report['errors']==0
         quality.browser_check(root)
