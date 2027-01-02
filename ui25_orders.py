@@ -27,6 +27,7 @@ main .service-card a.sc-price-pick{display:flex;align-items:center;justify-conte
 main .service-card a.sc-price-pick:hover,main .sc-service-actions a[data-sc-order-link]:hover{background:#c9dcff}
 main .service-card a.vk.sc-order-direct{background:transparent!important;color:inherit!important;border:1px solid #79869a;min-height:44px;padding:9px}
 main .service-card{min-width:0}
+main .service-card .sc-service-condition{line-height:1.55;color:inherit;opacity:.88;font-size:14px}
 main .service-grid{grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr))}
 main .service-section{scroll-margin-top:24px}
 @media(max-width:650px){main .sc-service-guide ol{grid-template-columns:1fr;gap:8px}main .sc-service-actions a{width:100%;justify-content:center}}
@@ -34,6 +35,40 @@ main .service-section{scroll-margin-top:24px}
 SERVICE_GROUPS=(('Фильмы','films'),('Сериалы','series'),('Архив','archive'),('Загрузка в вашу группу','group'),('Видео','video'))
 def tariff_key(card):
     return hashlib.sha256('\x1f'.join(card[k] for k in ('group','title','description')).encode('utf-8')).hexdigest()[:16]
+def service_rule(c):
+    group,title,desc=c['group'],c['title'],c['description']
+    price=re.fullmatch(r'([\d \u00a0\u202f]+) ₽',c['price'])
+    if not price:return None
+    base=int(re.sub(r'\s','',price[1]))
+    if base<=0:return None
+    if group=='Фильмы' and title=='Заказ фильма':
+        bounds={'До 2 часов':(1,120),'От 2 до 2,5 часов':(120,150),'Более 2,5 часов':(151,None)}
+        if desc in bounds:
+            low,high=bounds[desc]
+            return {'kind':'film-tier','base':base,'min':low,'max':high}
+    if title=='Заказ фильма' and group in ('Архив','Загрузка в вашу группу'):
+        return {'kind':'film-flat','base':base}
+    if title=='Заказ 1 серии':
+        if group in ('Сериалы','Архив','Загрузка в вашу группу'):
+            return {'kind':'episode-unit','base':base,'min':35 if group=='Архив' else 20 if group=='Сериалы' else None}
+    if title=='Заказ сезона' and group in ('Сериалы','Загрузка в вашу группу'):
+        m=re.fullmatch(r'До (10|24) серий(?: · ваша группа)?',desc)
+        if m:return {'kind':'season','base':base,'limit':int(m[1]),'extra':40 if group=='Сериалы' else 50}
+    return None
+
+def service_conditions(c):
+    group,title=c['group'],c['title']
+    rule=service_rule(c)
+    if rule and rule['kind']=='season':
+        target='в альбом нашей группы, материалы доступны всем участникам' if group=='Сериалы' else 'в вашу группу, независимо от количества участников'
+        return f'Пакет на сезон: до {rule["limit"]} серий. Сверх пакета — +{rule["extra"]} ₽ за каждую следующую серию. Загружаем {target}.'
+    if title=='Заказ 1 серии' and group=='Сериалы':
+        return 'Серия 20–60 минут, загружается в альбом нашей группы и доступна всем участникам. Свыше 60 минут — тариф фильма.'
+    if title=='Заказ 1 серии' and group=='Архив':
+        return 'Серия 35–60 минут. Архив присылаем в личные сообщения; доступ только заказчику, удаление через 30 дней. Свыше 60 минут — тариф фильма.'
+    if group=='Видео' and c['description']=='10–30 минут':
+        return 'Видео свыше 10 и до 30 минут включительно, не серии сериалов. Источник — ВКонтакте или YouTube. Материалы передаём архивом.'
+    return ''
 def enhance_services(s,cards):
     # The published cards remain authoritative: no price or eligibility changes.
     parser=ServiceCards();parser.feed(s);parser.close()
@@ -46,14 +81,20 @@ def enhance_services(s,cards):
     if len(matches)!=len(all_cards):raise ValueError('UI25 service card markup mismatch')
     for match,card in reversed(list(zip(matches,all_cards))):
         token=tariff_key(card)
-        if token not in eligible or card['href']!=DEST:continue
         block=match.group(0)
+        condition=service_conditions(card)
+        if token not in eligible or card['href']!=DEST:
+            if condition:
+                updated=one(block,'</article>','<small class="sc-service-condition">'+esc(condition)+'</small></article>')
+                s=s[:match.start()]+updated+s[match.end():]
+            continue
         anchor=re.search(r'<a\b[^>]*href="https://vk\.me/screencaps"[^>]*>Заказать</a>',block)
         if not anchor:raise ValueError('UI25 service direct link missing')
         direct=anchor.group().replace('class="vk"','class="vk sc-order-direct"').replace('>Заказать</a>','>Написать ВКонтакте</a>')
         if direct==anchor.group():raise ValueError('UI25 service direct link mismatch')
         pick=f'<a class="sc-price-pick" data-sc-order-link href="/orders.html?tariff={token}">Выбрать тариф</a>'
-        new_block=block[:anchor.start()]+pick+direct+block[anchor.end():]
+        details='<small class="sc-service-condition">'+esc(condition)+'</small>' if condition else ''
+        new_block=block[:anchor.start()]+details+pick+direct+block[anchor.end():]
         s=s[:match.start()]+new_block+s[match.end():]
         seen.add(token)
     if seen!=eligible:raise ValueError('UI25 tariff coverage mismatch')
@@ -86,6 +127,10 @@ CSS="""/* UI25: local order composer */
 #sc-orders .sc-order-episode label{display:block}
 #sc-orders .sc-order-muted{color:#B7C7DA}
 #sc-orders .sc-order-warning{color:#FFCB8B}
+#sc-orders .sc-order-estimate{background:#101B2A;border:1px solid #526881;border-radius:12px;padding:14px;margin:12px 0}
+#sc-orders .sc-order-estimate h3{margin:0 0 8px;font-size:18px}
+#sc-orders .sc-order-estimate strong{display:block;font-size:clamp(24px,4vw,36px);color:#a7c7ff;margin:8px 0}
+#sc-orders .sc-order-estimate p{margin:6px 0;line-height:1.5}
 #sc-orders [hidden]{display:none!important}
 #sc-orders button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:650px){#sc-orders .sc-order-fields{grid-template-columns:minmax(0,1fr)}#sc-orders .sc-order-episode{grid-template-columns:24px minmax(0,1fr)}#sc-orders .sc-order-episode a{grid-column:2}}
@@ -143,10 +188,10 @@ def build_data(rows,episodes,episode_pages,aliases,special_groups,vk_urls,materi
     for w in works.values():
         w['episodes'].sort(key=lambda e:(e[0],e[1]))
         if len({(e[0],e[1]) for e in w['episodes']})!=len(w['episodes']):raise ValueError('UI25 duplicate episode position')
-    return {'schema':1,'generatedAt':datetime.now(timezone.utc).isoformat(),'destination':DEST,'works':sorted(works.values(),key=lambda w:(w['title'].casefold(),w['id'])),'terms':[dict(c,key=tariff_key(c)) for c in cards]}
+    return {'schema':1,'generatedAt':datetime.now(timezone.utc).isoformat(),'destination':DEST,'works':sorted(works.values(),key=lambda w:(w['title'].casefold(),w['id'])),'terms':[dict(c,key=tariff_key(c),calc=service_rule(c),conditions=service_conditions(c)) for c in cards]}
 def body():
     options=''.join(f'<option>{esc(c)}</option>' for c in TYPES)
-    return '''<section id="sc-orders"><section class="sc-order-panel"><small>SCREENCAPS · ИНДИВИДУАЛЬНЫЕ ЗАКАЗЫ</small><h1>Заказать скриншоты</h1><p>Подготовьте текст заказа, проверьте материалы каталога и отправьте его самостоятельно в личные сообщения сообщества.</p><p><a href="/services.html">Услуги и действующие цены</a> · <a href="/">Каталог</a></p><p>Оформление заявки не означает её принятия или оплаты. Итоговые условия подтверждает администратор ВКонтакте.</p><noscript><p>Для выбора произведений и подготовки текста включите JavaScript. Вы можете <a href="https://vk.me/screencaps" target="_blank" rel="noopener noreferrer">написать сообществу напрямую</a>.</p></noscript><p id="sc-order-load" role="status">Загрузка формы…</p></section><div id="sc-order-form" hidden><section class="sc-order-panel"><h2>1. Произведение и услуга</h2><div class="sc-order-fields"><label>Категория<select id="sc-order-category">'''+options+'''</select></label><label>Услуга<select id="sc-order-service"><option value="standard">Индивидуальный заказ</option><option value="archive">Архив</option><option value="group">Загрузка в вашу группу</option></select></label><label>Название / оригинальное название<input id="sc-order-search" type="search" maxlength="200" autocomplete="off" placeholder="Начните вводить название"></label><label>Год (для уточнения)<input id="sc-order-year" maxlength="30" autocomplete="off" placeholder="Необязательно"></label></div><p id="sc-order-results-status" role="status"></p><div class="sc-order-list" id="sc-order-results" aria-label="Найденные произведения"></div><label><span><input type="checkbox" id="sc-order-manual"> Моего произведения нет в каталоге / хочу указать название вручную</span></label><div id="sc-order-selected" role="status"></div></section><section class="sc-order-panel" id="sc-order-episode-panel" hidden><h2>2. Сезоны и серии</h2><p id="sc-order-availability"></p><div id="sc-order-known" hidden><label>Сезон<select id="sc-order-season"></select></label><div class="sc-order-actions"><button type="button" id="sc-order-missing">Выбрать недостающие в сезоне</button><button type="button" id="sc-order-all">Выбрать все в сезоне</button><button type="button" id="sc-order-clear">Очистить выбор</button></div><div class="sc-order-list" id="sc-order-episodes" aria-label="Серии выбранного сезона"></div><p id="sc-order-selection" role="status"></p></div><label>Другие сезоны / серии (если нет в списке)<textarea id="sc-order-extra" rows="2" maxlength="400" placeholder="Например, сезон 4, серии 1–5"></textarea></label><p class="sc-order-muted">Ручной список не проверяется автоматически. Совпадение с каталогом и доступность уточняются в переписке.</p></section><section class="sc-order-panel"><h2>3. Условия и пожелания</h2><label>Тариф<select id="sc-order-tariff"><option value="">Уточнить стоимость в переписке</option></select></label><div id="sc-order-terms"></div><p id="sc-order-warning" class="sc-order-warning" role="status"></p><label>Комментарий<textarea id="sc-order-note" rows="3" maxlength="800" placeholder="Уточнения к заказу"></textarea></label></section><section class="sc-order-panel"><h2>4. Готовый текст заказа</h2><label>Предпросмотр<textarea id="sc-order-preview" rows="9" readonly></textarea></label><p id="sc-order-copy-status" role="status"></p><div class="sc-order-actions"><button type="button" id="sc-order-copy" disabled>Скопировать заказ</button><a class="sc-order-primary" id="sc-order-vk" href="https://vk.me/screencaps" target="_blank" rel="noopener noreferrer">Открыть личные сообщения ВК</a></div><p>Вставьте скопированный текст в сообщения сообщества и отправьте его сами. Сайт не передаёт текст заказа во ВКонтакте, не сохраняет его на сервере и не отправляет сообщений автоматически.</p></section></div></section>'''
+    return '''<section id="sc-orders"><section class="sc-order-panel"><small>SCREENCAPS · ИНДИВИДУАЛЬНЫЕ ЗАКАЗЫ</small><h1>Заказать скриншоты</h1><p>Подготовьте текст заказа, проверьте материалы каталога и отправьте его самостоятельно в личные сообщения сообщества.</p><p><a href="/services.html">Услуги и действующие цены</a> · <a href="/">Каталог</a></p><p>Оформление заявки не означает её принятия или оплаты. Итоговые условия подтверждает администратор ВКонтакте.</p><noscript><p>Для выбора произведений и подготовки текста включите JavaScript. Вы можете <a href="https://vk.me/screencaps" target="_blank" rel="noopener noreferrer">написать сообществу напрямую</a>.</p></noscript><p id="sc-order-load" role="status">Загрузка формы…</p></section><div id="sc-order-form" hidden><section class="sc-order-panel"><h2>1. Произведение и услуга</h2><div class="sc-order-fields"><label>Категория<select id="sc-order-category">'''+options+'''</select></label><label>Услуга<select id="sc-order-service"><option value="standard">Индивидуальный заказ</option><option value="archive">Архив</option><option value="group">Загрузка в вашу группу</option></select></label><label>Название / оригинальное название<input id="sc-order-search" type="search" maxlength="200" autocomplete="off" placeholder="Начните вводить название"></label><label>Год (для уточнения)<input id="sc-order-year" maxlength="30" autocomplete="off" placeholder="Необязательно"></label></div><p id="sc-order-results-status" role="status"></p><div class="sc-order-list" id="sc-order-results" aria-label="Найденные произведения"></div><label><span><input type="checkbox" id="sc-order-manual"> Моего произведения нет в каталоге / хочу указать название вручную</span></label><div id="sc-order-selected" role="status"></div></section><section class="sc-order-panel" id="sc-order-episode-panel" hidden><h2>2. Сезоны и серии</h2><p id="sc-order-availability"></p><div id="sc-order-known" hidden><label>Сезон<select id="sc-order-season"></select></label><div class="sc-order-actions"><button type="button" id="sc-order-missing">Выбрать недостающие в сезоне</button><button type="button" id="sc-order-all">Выбрать все в сезоне</button><button type="button" id="sc-order-clear">Очистить выбор</button></div><div class="sc-order-list" id="sc-order-episodes" aria-label="Серии выбранного сезона"></div><p id="sc-order-selection" role="status"></p></div><label>Другие сезоны / серии (если нет в списке)<textarea id="sc-order-extra" rows="2" maxlength="400" placeholder="Например, сезон 4, серии 1–5"></textarea></label><p class="sc-order-muted">Ручной список не проверяется автоматически. Совпадение с каталогом и доступность уточняются в переписке.</p></section><section class="sc-order-panel"><h2>3. Условия и пожелания</h2><label>Тариф<select id="sc-order-tariff"><option value="">Уточнить стоимость в переписке</option></select></label><div id="sc-order-terms"></div><div class="sc-order-estimate"><h3>Предварительная стоимость</h3><div class="sc-order-fields"><label id="sc-order-duration-label">Длительность (минут)<input id="sc-order-duration" type="number" min="1" max="10000" step="1" placeholder="Если известна"></label><label id="sc-order-manual-count-label" hidden>Количество серий в одном сезоне (ручной заказ)<input id="sc-order-manual-count" type="number" min="1" max="1000" step="1" placeholder="Например, 11"></label></div><div id="sc-order-estimate" role="status" aria-live="polite"></div></div><p id="sc-order-warning" class="sc-order-warning" role="status"></p><label>Комментарий<textarea id="sc-order-note" rows="3" maxlength="800" placeholder="Уточнения к заказу"></textarea></label></section><section class="sc-order-panel"><h2>4. Готовый текст заказа</h2><label>Предпросмотр<textarea id="sc-order-preview" rows="9" readonly></textarea></label><p id="sc-order-copy-status" role="status"></p><div class="sc-order-actions"><button type="button" id="sc-order-copy" disabled>Скопировать заказ</button><a class="sc-order-primary" id="sc-order-vk" href="https://vk.me/screencaps" target="_blank" rel="noopener noreferrer">Открыть личные сообщения ВК</a></div><p>Вставьте скопированный текст в сообщения сообщества и отправьте его сами. Сайт не передаёт текст заказа во ВКонтакте, не сохраняет его на сервере и не отправляет сообщений автоматически.</p></section></div></section>'''
 def page(template,data):
     if len(MAIN.findall(template))!=1:raise ValueError('UI25 invalid template')
     s=MAIN.sub(lambda m:m[1]+body()+m[2],template,count=1)
