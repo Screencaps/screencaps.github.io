@@ -73,6 +73,25 @@ function prefillTariff(){
  $('service').value=t.group==='Архив'?'archive':t.group==='Загрузка в вашу группу'?'group':'standard';
  return t.key;
 }
+function prefillWork(){
+ const params=new URLSearchParams(location.search),id=params.get('work'),episode=params.get('episode');
+ const bad=message=>({message});
+ if(!id)return episode?bad('Не удалось определить произведение из ссылки. Выберите его в каталоге формы.'):null;
+ if(!/^[A-Za-z0-9_-]{1,100}$/.test(id))return bad('Не удалось определить произведение из ссылки. Выберите его в каталоге формы.');
+ const w=data.works.find(w=>w.id===id);
+ if(!w)return bad('Произведение из ссылки не найдено в текущем каталоге. Укажите его вручную.');
+ $('category').value=w.category;
+ $('search').value=w.title;
+ $('year').value=w.year||'';
+ $('manual').checked=false;
+ work=w;
+ if(!episode)return {message:'Произведение выбрано по ссылке из каталога.'};
+ const wanted=/^[A-Za-z0-9_-]{1,150}$/.test(episode)&&serial.has(w.category)?w.episodes.filter(e=>e[3]==='/episodes/'+episode+'.html'):[];
+ if(!wanted.length)return bad('Произведение выбрано, но серия из ссылки не найдена. Выберите её вручную.');
+ if(wanted.some(e=>e[0]!==wanted[0][0]))return bad('Произведение выбрано. Уточните сезон вручную.');
+ for(const e of wanted)selected.add(key(e));
+ return {season:wanted[0][0],message:wanted.length>1?'По ссылке выбраны все части объединённого эпизода.':'Произведение, сезон и серия выбраны по ссылке из каталога.'};
+}
 function serviceTerms(preferred){
  const service=$('service').value,cat=$('category').value,isSerial=serial.has(cat);
  let group=service==='archive'?'Архив':service==='group'?'Загрузка в вашу группу':isSerial?'Сериалы':'Фильмы';
@@ -185,6 +204,9 @@ $('copy').addEventListener('click',async()=>{
  catch(e){$('preview').focus();$('preview').select();$('copy-status').textContent='Выделен текст заказа. Скопируйте его вручную.'}
 });
 $('load').textContent='Каталог загружен. Данные о наличии материалов актуальны на момент сборки сайта.';
-const initialTariff=prefillTariff();
-$('form').hidden=false;renderResults();renderWork();serviceTerms(initialTariff);update();
+const initialTariff=prefillTariff(),initialWork=prefillWork();
+$('form').hidden=false;renderResults();renderWork();
+if(initialWork?.season!==undefined){$('season').value=String(initialWork.season);renderEpisodes()}
+if(initialWork?.message)$('load').textContent+=' '+initialWork.message;
+serviceTerms(initialTariff);update();
 })();
