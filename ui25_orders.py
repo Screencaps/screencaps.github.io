@@ -206,6 +206,44 @@ def page(template,data):
     s=s.replace('href="/collections.html" aria-current="page"','href="/collections.html"')
     payload=json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
     return one(one(s,'</head>',LINK+SCRIPT+'</head>'),'</body>','<script type="application/json" id="sc-order-data">'+payload+'</script></body>')
+ORDER_ANCHOR=re.compile(r'<a\b(?=[^>]*\bid="orderFilm")[^>]*>[^<]+</a>')
+def catalog_order_targets(data):
+    """Only canonical cards represented in the existing order dataset."""
+    targets={}
+    for w in data['works']:
+        ident=w['id']
+        if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',ident):raise ValueError('UI25 invalid order work ID')
+        missing=any(not ep[2] for ep in w['episodes']) if w['category'] in SERIAL else not w['ready']
+        targets[f'films/{ident}.html']=(ident,None,missing)
+        for ep in w['episodes']:
+            href=ep[3]
+            match=re.fullmatch(r'/episodes/([A-Za-z0-9_-]{1,150})\.html',href)
+            if not match:raise ValueError('UI25 invalid episode order URL')
+            rel=href[1:];token=match[1]
+            old=targets.get(rel)
+            if old and old[:2]!=(ident,token):raise ValueError('UI25 episode order ownership mismatch')
+            targets[rel]=(ident,token,(old[2] if old else False) or not ep[2])
+    return targets
+
+def link_catalog_order(s,ident,episode,missing):
+    anchors=list(ORDER_ANCHOR.finditer(s))
+    if len(anchors)!=1:raise ValueError('UI25 expected precisely one existing order action')
+    anchor=anchors[0].group()
+    if anchor.count('href="'+DEST+'"')!=1:raise ValueError('UI25 original order destination mismatch')
+    href='/orders.html?work='+ident+('&amp;episode='+episode if episode else '')
+    label=('Заказать недостающие кадры серии' if missing else 'Заказать кадры серии') if episode else ('Заказать недостающие кадры' if missing else 'Заказать кадры')
+    new=anchor.replace('href="'+DEST+'"','href="'+href+'"',1).replace(' target="_blank"','').replace(' rel="noopener noreferrer"','')
+    new=re.sub(r'>[^<]+</a>$',lambda _: '>'+label+'</a>',new)
+    return one(s,anchor,new)
+
+def apply_catalog_order_links(root,data):
+    targets=catalog_order_targets(data)
+    for rel,args in targets.items():
+        path=safe_file(root,rel)
+        old=path.read_text(encoding='utf-8')
+        path.write_text(link_catalog_order(old,*args),encoding='utf-8')
+    return len(targets)
+
 def apply_orders(root,rows,episodes,episode_pages,aliases,special_groups,vk_urls,material_ready,js):
     root=Path(root).resolve()
     if root.name!='public' or not root.is_dir():raise ValueError('UI25 expects public')
@@ -220,5 +258,7 @@ def apply_orders(root,rows,episodes,episode_pages,aliases,special_groups,vk_urls
         if p.exists() or p.is_symlink() or not p.resolve().is_relative_to(root):raise ValueError('UI25 unsafe output')
     for rel,value in outputs.items():(root/rel).write_text(value,encoding='utf-8')
     home.write_text(new_h,encoding='utf-8');services.write_text(new_s,encoding='utf-8')
+    linked=apply_catalog_order_links(root,data)
+    print('UI25: contextual order links on',linked,'canonical cards',flush=True)
     print('UI25:',len(data['works']),'works;',sum(len(w['episodes']) for w in data['works']),'episode positions;',len(data['terms']),'published service terms; destination',DEST,flush=True)
     return data
