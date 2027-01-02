@@ -9,7 +9,7 @@ const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefine
 const btn=(text,fn)=>{const n=el('button',text);n.type='button';n.addEventListener('click',fn);return n};
 const key=e=>e[0]+':'+e[1];
 let work=null;
-function clearWork(){work=null;selected.clear();$('extra').value=''}
+function clearWork(){work=null;selected.clear();$('extra').value='';$('duration').value='';$('manual-count').value=''}
 function matches(){
  const q=norm($('search').value),y=norm($('year').value);
  if(!q)return [];
@@ -82,8 +82,60 @@ function serviceTerms(preferred){
  select.replaceChildren(first,...terms.filter(t=>t.key).map(t=>{const o=el('option',tariffLabel(t));o.value=t.key;return o}));
  select.value=terms.some(t=>t.key&&t.key===old)?old:'';
  const node=$('terms');node.replaceChildren(el('p','Опубликованные условия раздела «'+group+'»'+(cat==='Фильмы'||cat==='Сериалы'?'': ' (применимость к выбранной категории уточняет администратор)')+':'));
- const ul=el('ul');for(const t of terms)ul.append(el('li',t.title+' · '+t.description+' — '+t.price));node.append(ul);
+ const ul=el('ul');for(const t of terms)ul.append(el('li',tariffLabel(t)));node.append(ul);
  if(!terms.length)node.append(el('p','Условия для этого варианта не указаны.'));
+}
+const rub=n=>n.toLocaleString('ru-RU')+' ₽';
+function whole(raw,max){const n=Number(raw);return /^\d+$/.test(raw)&&Number.isSafeInteger(n)&&n>=1&&n<=max?n:null}
+function estimate(t,context,terms){
+ const no=message=>({message});
+ const yes=(amount,detail)=>({amount,detail});
+ if(!t||!t.calc)return no('Выберите тариф для расчёта.');
+ const r=t.calc,{serial:isSerial,duration:minutes,counts,extra,manualCount,category}=context;
+ if(category!=='Фильмы'&&category!=='Сериалы')return no('Применимость тарифа к этой категории и стоимость уточнит администратор.');
+ if(context.invalidDuration)return no('Укажите длительность целым числом минут.');
+ if(!isSerial){
+  if(r.kind==='film-tier'&&minutes!==null&&(minutes<r.min||r.max!==null&&minutes>r.max))return no('Длительность не соответствует выбранному тарифу фильма. Выберите подходящий тариф.');
+  if(r.kind!=='film-flat'&&r.kind!=='film-tier')return no('Уточните применимость тарифа.');
+  return yes(r.base,t.title+' — '+rub(r.base)+(minutes===null&&r.kind==='film-tier'?' (при соответствии длительности выбранному тарифу)':''));
+ }
+ if(extra&&counts.length)return no('Есть дополнительные серии вручную: их количество и отсутствие дублей нужно уточнить.');
+ const ns=counts.length?counts:extra&&manualCount!==null?[manualCount]:[];
+ if(!ns.length)return no('Выберите серии или укажите количество серий одного сезона вручную.');
+ if(r.kind==='episode-unit'){
+  const n=ns.reduce((a,b)=>a+b,0);
+  if(minutes!==null&&minutes>60){
+   if(t.group==='Загрузка в вашу группу')return no('Стоимость серии свыше 60 минут для загрузки в вашу группу уточняется отдельно.');
+   const films=terms.filter(x=>x.title==='Заказ фильма'&&x.calc&&(t.group==='Архив'?x.group==='Архив':x.group==='Фильмы')&&(x.calc.kind==='film-flat'||minutes>=x.calc.min&&(x.calc.max===null||minutes<=x.calc.max)));
+   if(films.length!==1)return no('Серия свыше часа считается как фильм. На границе тарифов стоимость уточняется.');
+   return yes(n*films[0].calc.base,n+' × '+rub(films[0].calc.base)+' (серия свыше 60 минут — тариф фильма)');
+  }
+  if(minutes!==null&&r.min!==null&&minutes<r.min)return no('Длительность ниже указанного диапазона. Условия уточнит администратор.');
+  return yes(n*r.base,n+' × '+rub(r.base)+' за серию');
+ }
+ if(r.kind==='season'){
+  if(minutes!==null&&(minutes>60||t.group==='Сериалы'&&minutes<20))return no('Для серий нестандартной длительности стоимость пакета уточнит администратор.');
+  const amounts=ns.map(n=>r.base+Math.max(0,n-r.limit)*r.extra);
+  return yes(amounts.reduce((a,b)=>a+b,0),ns.map(n=>rub(r.base)+(n>r.limit?' + '+(n-r.limit)+' × '+rub(r.extra):'')+' ('+n+' сер.)').join(' + ')+(ns.length>1?' · пакет на каждый выбранный сезон':''));
+ }
+ return no('Стоимость уточняется.');
+}
+function renderEstimate(t,chosen,isSerial){
+ const manual=$('extra').value.trim(),canCount=isSerial&&!!manual&&!chosen.length;
+ $('manual-count-label').hidden=!canCount;
+ $('duration-label').hidden=!(isSerial||t?.calc?.kind==='film-tier');
+ const d=$('duration').value.trim(),duration=whole(d,10000),rawCount=$('manual-count').value.trim();
+ const counts=new Map();for(const e of chosen)counts.set(e[0],(counts.get(e[0])||0)+1);
+ const result=estimate(t,{serial:isSerial,category:$('category').value,duration,invalidDuration:!!d&&duration===null,counts:[...counts.values()],extra:isSerial&&!!manual,manualCount:canCount?whole(rawCount,1000):null},data.terms);
+ const node=$('estimate');node.replaceChildren();
+ if(t?.conditions)node.append(el('p',t.conditions));
+ if(result.amount!==undefined){
+  node.append(el('strong',rub(result.amount)),el('p',result.detail));
+  if(isSerial&&duration===null)node.append(el('p','Расчёт для обычных серий; если длительность отличается, укажите её (одинаковую для выбранных серий).'));
+  if(isSerial&&canCount)node.append(el('p','Расчёт по указанному вручную количеству серий одного сезона.'));
+  node.append(el('p','Это предварительный расчёт, не счёт к оплате. Итог подтверждает администратор.'));
+ }else node.append(el('p',result.message));
+ return result;
 }
 function update(){
  const cat=$('category').value,isSerial=serial.has(cat),chosen=work&&isSerial?work.episodes.filter(e=>selected.has(key(e))):[];
@@ -92,12 +144,9 @@ function update(){
  const notes=[];
  if(!work&&$('manual').checked)notes.push('Наличие материалов и условия ручного запроса не проверены.');
  if(ready||work&&!isSerial&&work.ready)notes.push('Часть выбранных материалов уже доступна; проверьте карточки перед заказом.');
- if(work&&isSerial&&chosen.length){
-  const bySeason=new Map();for(const e of chosen)bySeason.set(e[0],(bySeason.get(e[0])||0)+1);
-  if([...bySeason.values()].some(n=>n>24))notes.push('Выбрано более 24 серий в одном сезоне: опубликованный тариф сезона рассчитан максимум на 24 серии. Стоимость и возможность заказа уточнит администратор.');
- }
+ // Package overages are included in the live estimate, not rejected.
  if(isSerial&&$('extra').value.trim())notes.push('Ручные номера сезонов и серий не проверены.');
- const tariff=selectedTariff();
+ const tariff=selectedTariff(),quote=renderEstimate(tariff,chosen,isSerial);
  if(tariff)notes.push('Выбранный тариф справочный: итоговая стоимость зависит от заказа и подтверждается администратором.');
  notes.push('Лимит количества сезонов для личных сообщений не указан в разделе услуг. Итоговая стоимость и условия — по согласованию.');
  $('warning').textContent=notes.join(' ');
@@ -106,6 +155,9 @@ function update(){
  const service=$('service').selectedOptions[0].textContent;
  const lines=['Здравствуйте! Хочу заказать скриншоты.','Услуга: '+service,'Категория: '+cat,'Название: '+title+(year?' ('+year+')':'')];
  if(tariff)lines.push('Выбранный тариф (для уточнения): '+tariffLabel(tariff));
+ if(quote.amount!==undefined)lines.push('Предварительная стоимость: '+rub(quote.amount)+' — '+quote.detail);
+ if($('duration').value.trim()&&!$('duration-label').hidden)lines.push('Длительность (мин): '+$('duration').value.trim());
+ if(!$('manual-count-label').hidden&&whole($('manual-count').value.trim(),1000)!==null)lines.push('Количество серий одного сезона (вручную): '+$('manual-count').value.trim());
  if(work)lines.push('Карточка: https://screencaps.github.io/films/'+work.id+'.html');
  if(isSerial){
   const seasons=new Map();for(const e of chosen){if(!seasons.has(e[0]))seasons.set(e[0],[]);seasons.get(e[0]).push(e[1])}
@@ -121,12 +173,12 @@ function update(){
 $('category').addEventListener('change',()=>{clearWork();$('manual').checked=false;renderResults();renderWork();serviceTerms();update()});
 for(const id of ['search','year'])$(id).addEventListener('input',()=>{clearWork();renderResults();renderWork();update()});
 $('manual').addEventListener('change',()=>{clearWork();renderResults();renderWork();update()});
-$('service').addEventListener('change',()=>{serviceTerms();update()});
+$('service').addEventListener('change',()=>{$('duration').value='';serviceTerms();update()});
  $('tariff').addEventListener('change',update);
 $('season').addEventListener('change',renderEpisodes);
 $('missing').addEventListener('click',()=>bulk(true));$('all').addEventListener('click',()=>bulk(false));
 $('clear').addEventListener('click',()=>{selected.clear();renderEpisodes();update()});
-for(const id of ['extra','note'])$(id).addEventListener('input',update);
+for(const id of ['extra','note','duration','manual-count'])$(id).addEventListener('input',update);
 $('copy').addEventListener('click',async()=>{
  if($('copy').disabled)return;
  try{await navigator.clipboard.writeText($('preview').value);$('copy-status').textContent='Текст скопирован. Вставьте его в личные сообщения сообщества.'}
